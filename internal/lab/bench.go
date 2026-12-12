@@ -43,6 +43,9 @@ func newRunner() (*runner, error) {
 	return r, nil
 }
 func (r *runner) pair(mode string) (*fixture, error) {
+	if mode == reset {
+		return resetFixture(r.pq[0], r.pq[1])
+	}
 	if mode == wire {
 		return wgFixture()
 	}
@@ -277,7 +280,7 @@ func disruption(r *runner, mode string, run int, lag time.Duration, repeat bool,
 		time.Sleep(5 * time.Millisecond)
 	}
 	// Allow a quiet interval so delayed ordered records can catch up.
-	time.Sleep(100 * time.Millisecond)
+	time.Sleep(max(100*time.Millisecond, 2*lag+25*time.Millisecond))
 	dropped := f.ab.dropped.Load()
 	var first, last int64 = -1, -1
 	var shown, old int

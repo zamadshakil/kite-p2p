@@ -10,6 +10,8 @@ func Run(args []string) error {
 	}
 	if len(args) == 2 {
 		switch args[0] {
+		case "controls":
+			return controls(args[1])
 		case "study":
 			return study(args[1])
 		case "bench":

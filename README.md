@@ -35,7 +35,7 @@ rustup target add wasm32-unknown-unknown
 cargo test --locked
 cargo run --locked --example state
 cargo build --locked --release --target wasm32-unknown-unknown
-Copy-Item target/wasm32-unknown-unknown/release/kite_state.wasm internal/session/kite_state.wasm
+python lab/verify_wasm.py target/wasm32-unknown-unknown/release/kite_state.wasm
 go mod verify
 go vet ./...
 go test ./...

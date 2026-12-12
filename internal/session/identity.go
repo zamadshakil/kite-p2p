@@ -156,10 +156,18 @@ func TlsProfile(id Identity, peer *x509.Certificate, server, classic bool) *tls.
 	return Profile(id, peer, server, classic, false)
 }
 func Profile(id Identity, peer *x509.Certificate, server, classic, resume bool) *tls.Config {
+	return profile(id, peer, server, classic, resume, Alpn)
+}
+
+// ResetControl uses the same mutual authentication for the isolated
+// stream-per-update control. The application protocol is deliberately distinct.
+func ResetControl(id Identity, peer *x509.Certificate, server bool) *tls.Config {
+	return profile(id, peer, server, false, false, "kite-control/reset/1")
+}
+func profile(id Identity, peer *x509.Certificate, server, classic, resume bool, proto string) *tls.Config {
 	roots := x509.NewCertPool()
 	roots.AddCert(peer)
 	curve := tls.X25519MLKEM768
-	proto := Alpn
 	if resume {
 		proto = resumeALPN
 	}
