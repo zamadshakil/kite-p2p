@@ -1,0 +1,21 @@
+host,series,mode,trials,met_deadline,median_ms,p95_ms,fresh_available,median_fresh_ms,p95_fresh_ms,extra_copies
+linux,later,Kite,40,40,87.3745,167.174,26,42.403,95.549,96
+linux,later,QUIC reset,40,40,159.3855,294.849,24,42.133,68.71,0
+linux,later,QUIC stream,40,40,157.0135,252.314,29,53.747,106.537,0
+linux,later,QUIC matched,40,24,55.8885,87.42,25,42.197,69.067,96
+linux,later,WG matched,40,24,55.9325,88.567,24,41.831,67.956,96
+linux,trace-delay,Kite,24,23,110.535,275.337,24,125.8375,167.135,11
+linux,trace-delay,QUIC reset,24,19,70.325,447.837,24,124.528,167.519,0
+linux,trace-delay,QUIC stream,24,17,70.333,448.627,12,67.847,111.06,0
+linux,trace-delay,QUIC matched,24,23,110.509,274.137,24,125.7975,167.208,11
+linux,trace-delay,WG matched,24,23,110.513,274.005,24,125.5485,166.716,11
+windows,later,Kite,40,40,101.9465,177.424,34,68.44,152.398,88
+windows,later,QUIC reset,40,40,151.9925,241.184,34,66.538,152.505,0
+windows,later,QUIC stream,40,40,144.162,289.481,35,80.275,240.686,0
+windows,later,QUIC matched,40,29,85.232,156.643,32,66.678,102.18,89
+windows,later,WG matched,40,28,67.2875,117.147,33,68.364,101.289,89
+windows,trace-delay,Kite,24,24,169.1205,322.51,24,124.1735,164.52,11
+windows,trace-delay,QUIC reset,24,21,88.174,447.661,24,124.5225,166.019,0
+windows,trace-delay,QUIC stream,24,17,71.146,433.73,13,69.273,286.813,0
+windows,trace-delay,QUIC matched,24,23,119.599,273.073,24,128.5795,166.266,11
+windows,trace-delay,WG matched,24,23,111.596,269.798,24,126.123,163.77,11

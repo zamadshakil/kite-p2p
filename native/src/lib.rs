@@ -31,8 +31,8 @@ impl std::fmt::Display for Rejected {
 impl std::error::Error for Rejected {}
 use anyhow::{bail, ensure, Context, Result};
 pub use identity::{generate, Credentials};
+use kite_state::{session::Session, Frame, MAX_RECORD};
 pub use kite_state::{Change, Kind};
-use kite_state::{Frame, Receiver, MAX_RECORD};
 use net::Wire;
 pub use net::{connect, Listener, Transport};
 use std::time::Duration;
@@ -214,10 +214,8 @@ pub struct Snapshot {
 }
 #[derive(Default, Clone)]
 struct Merge {
-    state: Receiver,
+    state: Session,
     view: Snapshot,
-    last_mirror: u64,
-    stream: u64,
 }
 impl Merge {
     #[cfg(test)]
@@ -229,44 +227,14 @@ impl Merge {
     }
     fn transition(&mut self, b: &[u8], fast: bool, tcp: bool) -> Result<(Change, Option<Vec<u8>>)> {
         let f = parse(b)?;
-        let answer = match f.kind {
-            Kind::Preview => Kind::Seen,
-            Kind::Commit => Kind::Applied,
-            Kind::Mirror => Kind::Mirrored,
-            _ => bail!("unexpected receipt"),
-        };
-        ensure!(
-            fast == (!tcp && f.kind != Kind::Commit) && (!tcp || f.kind != Kind::Mirror),
-            "wrong lane"
-        );
-        let n = f.revision;
-        if !tcp && f.kind != Kind::Preview {
-            if f.kind == Kind::Commit {
-                ensure!(n > self.stream, "out-of-order stream");
-                self.stream = n;
-            }
-            if n <= self.view.confirmed {
-                ensure!(
-                    f.kind != Kind::Commit || n <= self.last_mirror,
-                    "conflicting original"
-                );
-                if n < self.view.confirmed {
-                    return Ok((Change::Ignore, None));
-                }
-                ensure!(self.view.saved == f.payload, "conflicting copy");
-                return Ok((Change::Ignore, Some(encode(answer, n, &[])?)));
-            }
-        }
-        let change = self
+        let (state, change, receipt) = self
             .state
-            .accept(b, fast, tcp)
+            .stage(b, fast, tcp)
             .map_err(|e| anyhow::anyhow!("transition: {e:?}"))?;
-        if change == Change::Ignore {
-            return Ok((change, None));
-        }
-        if f.kind == Kind::Mirror {
-            self.last_mirror = n
-        }
+        let ack = receipt
+            .map(|kind| encode(kind, f.revision, &[]))
+            .transpose()?;
+        self.state = state;
         if matches!(change, Change::Show | Change::ShowAndSave) {
             self.view.displayed = f.payload.to_vec()
         }
@@ -274,7 +242,7 @@ impl Merge {
             self.view.saved = f.payload.to_vec()
         }
         (self.view.shown, self.view.confirmed) = self.state.revisions();
-        Ok((change, Some(encode(answer, n, &[])?)))
+        Ok((change, ack))
     }
 }
 pub struct Subscriber {

@@ -1,6 +1,6 @@
-//! Kite 0.1. One publisher, one snapshot per message, no time synchronization.
+//! Kite revision 2. One publisher, one snapshot per message, no time synchronization.
 //! The caller supplies an authenticated channel and stores the actual object.
-//! Use a new Receiver per connection. Inspect, apply, then send its receipt.
+//! Use session::Session for duplicates and receipts. Receiver is the low-level frontier only.
 pub const HEADER: usize = 11;
 pub const MAX_RECORD: usize = HEADER + 900;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -239,3 +239,5 @@ mod tests {
         visit(Receiver::default(), 0)
     }
 }
+
+pub mod session;

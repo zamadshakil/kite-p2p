@@ -1,0 +1,11 @@
+host,mode,trials,met_deadline,median_ms,p95_ms,copies
+linux,Kite,40,40,87.1895,167.914,96
+linux,Kite 0.1,40,40,100.91,291.982,104
+linux,QUIC stream,40,40,156.5555,250.068,0
+linux,QUIC matched,40,24,55.719,88.002,96
+linux,WG matched,40,24,55.731,88.363,96
+windows,Kite,40,40,94.4675,239.303,93
+windows,Kite 0.1,40,40,104.4105,305.185,104
+windows,QUIC stream,40,40,150.4285,270.481,0
+windows,QUIC matched,40,25,57.193,108.294,89
+windows,WG matched,40,26,61.8305,114.787,93

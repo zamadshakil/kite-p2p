@@ -61,6 +61,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       actions: read
+      attestations: read
       contents: write
     steps:
       - name: Publish only the attested archive for this tag

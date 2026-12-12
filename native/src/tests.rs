@@ -40,8 +40,6 @@ fn shared_vectors() -> Result<()> {
             let result = m.apply(&f, fast, tcp);
             if row[5] == "error" {
                 assert!(result.is_err(), "{row}");
-                assert_eq!(before.stream, m.stream);
-                assert_eq!(before.last_mirror, m.last_mirror);
                 assert_eq!(before.state, m.state);
                 assert_eq!(before.view.saved, m.view.saved);
             } else {
@@ -109,7 +107,7 @@ fn bounded_transition_invariants() -> Result<()> {
                     assert!(
                         next.view.shown >= m.view.shown && next.view.confirmed >= m.view.confirmed
                     );
-                    assert!(next.stream >= m.stream);
+                    assert!(next.state.stream_revision() >= m.state.stream_revision());
                     if change != Change::Ignore {
                         assert!(ack.is_some());
                     }

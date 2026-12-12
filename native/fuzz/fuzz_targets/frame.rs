@@ -10,6 +10,9 @@ fuzz_target!(|data: &[u8]| {
         for (fast, tcp) in [(true, false), (false, false), (false, true)] {
             let mut state = Receiver::default();
             let _ = state.accept(data, fast, tcp);
+            if let Ok((s, _, _)) = kite_state::session::Session::default().stage(data, fast, tcp) {
+                let _ = s.stage(data, fast, tcp);
+            }
             let (shown, saved) = state.revisions();
             assert!(saved <= shown);
         }
