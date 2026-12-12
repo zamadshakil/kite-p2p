@@ -1,5 +1,13 @@
 # Release history
 
+## v0.3.0 · 13 December 2026
+
+* Keep the six revision 2 records. Both SDKs now cover signed ICE, an operator-provisioned TURN relay and the optional two-minute reconnect profile. No early data.
+* Stage proposed snapshots, validate before acknowledging, preserve the reliable original on optional capacity failure and classify truncated reads. Add typed uncertain outcomes and bounded latest-value publishers.
+* Restrict native QUIC versions and signature advertisement. Limit inbound handshakes, protect new key files and enforce an idle policy. Update the DTLS dependency used by Pion.
+* Extract the private lab package. Applications should use the peer SDK. The old CLI dispatcher moved out of the public package. Go Close methods now return errors. Code that implements a custom interface or stores a method value may need to change.
+* Add a full staged Rust receiver and [portable conformance driver](docs/conformance.md). Publish [paired controls](docs/controls.md) and the [review record](docs/review.md). Release builds include signed provenance.
+
 ## v0.2.0 · 12 December 2026
 
 * Added a native Rust client and server, the Go application API and a cross-language test for both transports. Build the Go CLI with `go build ./cmd/kite`. The module root is now importable.

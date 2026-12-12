@@ -1,0 +1,16 @@
+KITE 0.3     /     WINDOWS X64
+
+1. Open a terminal in this folder and run .\kite.exe demo
+2. Open the private local address printed by the program.
+3. Compare interrupted releases. Stop the demo with Ctrl+C.
+
+For a classroom talk, open showcase/index.html in a browser.
+Arrow keys change slides. N opens speaker notes and F toggles full screen.
+The recorded fallback is showcase/replay.html.
+
+Read docs/controls.md for the matched trials and docs/review.md for the
+fixes and remaining work. To integrate an application, start at docs/sdks.md.
+The source repository contains the linked code and hosted workflow evidence.
+Do not use experimental software to handle sensitive data.
+
+https://github.com/zamadshakil/kite-p2p

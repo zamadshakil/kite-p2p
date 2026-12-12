@@ -80,6 +80,7 @@ func (g *gate) finish() {
 func (g *gate) check() bool { return g.line.Load() == nil || !g.line.Load().failed.Load() }
 
 type gate struct {
+	closing                 atomic.Bool
 	line                    atomic.Pointer[delayLine]
 	until                   atomic.Int64
 	dropped, packets, bytes atomic.Int64
@@ -105,7 +106,7 @@ func (s measuredUDP) WriteTo(p []byte, a net.Addr) (int, error) {
 	if !a.(*net.UDPAddr).IP.IsLoopback() {
 		return 0, errors.New("only loopback")
 	}
-	if s.lose(len(p)) {
+	if s.closing.Load() || s.lose(len(p)) {
 		return len(p), nil
 	}
 	if s.later(p, func(p []byte) error { _, err := s.PacketConn.WriteTo(p, a); return err }) {
@@ -192,10 +193,18 @@ type fixture struct {
 	a, b    *session.Link
 	ab, ba  gate
 	start   int64
+	quiesce func()
 	release func()
 }
 
-func (f *fixture) close() { f.a.Close(); f.b.Close(); f.release() }
+func (f *fixture) close() {
+	if f.quiesce != nil {
+		f.quiesce()
+	}
+	f.a.Close()
+	f.b.Close()
+	f.release()
+}
 func wgFixture() (*fixture, error) {
 	f := &fixture{}
 	var dev [2]*device.Device

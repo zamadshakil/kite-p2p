@@ -1,6 +1,6 @@
 # Integrating Kite
 
-For version 0.2 start with the [Go and Rust SDKs](sdks.md). Both implement the default protocol. The independent stream writer and the state-only dependency below are useful when testing your own implementation.
+For version 0.3 start with the [Go and Rust SDKs](sdks.md). Both implement the default protocol. The independent stream writer and the state-only dependency below are useful when testing your own implementation.
 
 Choose a bounded, replaceable value such as a shared pointer. Define an encoding, authorize one writer, decide what counts as a commit and decide how to reconcile after a disconnect. If a missing event changes the meaning of the next one, keep those events on a reliable ordered channel.
 
@@ -38,7 +38,7 @@ Look for `X25519MLKEM768`, `ML-DSA-44` and `kite-lab/2` on both sides. The recei
 kite-state = { path = "../kite-p2p" }
 ```
 
-For a pinned remote build use `kite-state = { git = "https://github.com/zamadshakil/kite-p2p", tag = "v0.1.0" }` instead. `Frame::parse` borrows bytes. Allocate a buffer of `MAX_RECORD` for encoding. The host authenticates and serializes inbound events, implements [copy merging](../internal/session/repair.go), validates its object schema, calls `Receiver::accept` and owns the values. Act on `Show`, `SaveOnly`, `ShowAndSave` or `Ignore`. Issue a receipt only after successful application. A host failure must end the session. Rust supplies the codec and transitions, not a standalone network stack.
+For a pinned build use `kite-state = { git = "https://github.com/zamadshakil/kite-p2p", tag = "v0.3.0" }`. Pass each frame to `session::Session::stage`. The result contains a proposed session, the display/save decision and an optional receipt kind. Validate the candidate, install it, then send its receipt. An ignored duplicate can need a receipt. See [the full receiver](../src/session.rs) and [the native networking crate](../native/src/lib.rs). The lower-level `Receiver::accept` alone has no duplicate history.
 
 **Go.** The [independent writer](../examples/tlswriter/writer.go) uses only the Go standard library. It constructs and checks raw headers independently of the server and Rust core. Build it from the repository, then run it from the scratch directory against the reader above started with `-tcp`.
 
@@ -49,12 +49,14 @@ go build -trimpath -o writer-example.exe ./examples/send
 .\writer-example.exe 127.0.0.1:9443 writer reader.crt $readerHash
 ```
 
-For software integration call `tlswriter.Push(ctx, addr, prefix, peerPath, pin, preview, commit)`. Its example contract sends one pair then closes. [The interop test](../interop_test.go) rejects a bad pin and exercises the valid path against the reference server. Both implementations currently share Go TLS. A second cryptographic provider and a separately developed QUIC peer remain open work.
+For software integration call `tlswriter.Push(ctx, addr, prefix, peerPath, pin, preview, commit)`. Its example contract sends one pair then closes. [The interop test](../interop_test.go) rejects a bad pin and exercises the valid path against the reference server. The example and Go SDK share Go TLS. The networked Rust SDK uses Quinn with rustls and AWS-LC. Both SDKs share Rust transition logic. An external implementation written independently from this specification remains open.
 
 ## 3. Implement from another language
+
+Start with the [offline conformance driver](conformance.md). Use its subprocess interface to compare an independent decoder before opening a socket.
 
 - Follow [the six wire types and transition rules](spec.md). Obtain a TLS backend supporting every required group, certificate and TLS signature. Check negotiated properties after handshake. A compatible classical-only build must fail this profile.
 - Test [vectors.json](vectors.json) without networking first. All byte fields are hex. Large revision numbers are decimal strings to avoid JavaScript precision loss. Each trace row gives kind, revision, payload, expected displayed revision, expected committed revision and expected receipt. A dash means silence. The trace describes arrival order, so a mirror can precede its original.
 - Start with the stream-only option, then require DATAGRAM negotiation, route 01/42 and 81/c2 over it and use the single stream for 02/82. Preserve record boundaries. Reject a second writer. Never process an unauthenticated snapshot.
-- Repeat missing receipt, duplicate mirror, reordered preview, stream truncation, expired certificate and reset cases. Record versions, settings and failures. Run `go test -run "TestPublishedVectors|TestIndependentTCPWriter|TestRecoveryReceipt" .` to compare reference behavior.
+- Repeat missing receipt, duplicate mirror, reordered preview, stream truncation, expired certificate and reset cases. Record versions, settings and failures. Run `go test -run "TestPublishedVectors|TestIndependentTCPWriter|TestRecoveryReceipt" ./...` to compare reference behavior.
 - Prefer a test-only environment until identity storage, authorization, timeout policy, admission limits and schema negotiation have an owner. See [deployment gates](adoption.md).

@@ -1,5 +1,7 @@
 # When does a second delivery lane help?
 
+> Historical 0.1 experiment. The 24 ms difference against the matched datagram controls changed direction on repetition. At 110 ms their fixed retry budget could expire inside the cut. The 0/12 count reflects that policy. It does not compare the underlying transports' maximum reliability. Use the [matched stream experiment](controls.md) for the newer clock, control and paired estimates.
+
 **Version 0.1 archive.** Check out tag `v0.1.0` to use the original timer. See [version 0.2 measurements](evaluation.md) for the updated policy, native Rust and hosted results.
 
 **12 December 2026 · Windows x64 · One machine · Experimental**

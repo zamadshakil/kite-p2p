@@ -6,6 +6,10 @@
 
 ![Kite comparing delivery using an actual three-round trace](showcase/dashboard.png)
 
+**Software 0.3.0 · Wire revision 2 · Experimental**
+
+[Review findings and fixes](docs/review.md) · [Run the compatibility tests](docs/conformance.md) · [Reproduce the comparison](docs/controls.md)
+
 ## What changed in 0.3
 
 * **Check before confirming.** Go `ReceiveValidated` and Rust `receive_validated` let your application reject an invalid update. The previous snapshot stays intact. A failed commit can leave the writer unsure what arrived.
@@ -13,6 +17,8 @@
 * **Import the SDK on its own.** The Go package no longer imports the lab, its charts, WireGuard or gVisor. Start with the [SDK guide](docs/sdks.md).
 
 ## What the data supports
+
+In the [0.3 loopback study](docs/controls.md), Kite delivered earlier than QUIC with a separate stream for each update in **32 of 40 pairs** across five interruption settings on hosted Linux. Both delivered all 40 by 450 ms. Kite used 96 extra application copies. Under longer simulated delays, Kite and both matched datagram controls each delivered **23/24**. A separate [WebRTC data-channel experiment](docs/controls.md#webrtc-data-channels) counted 40/40 Kite releases and 24/40 Pion WebRTC releases within 450 ms across the five cuts. A release can arrive after the cutoff. Physical two-peer WAN and cellular results remain open.
 
 In the [0.2 controlled study](docs/evaluation.md), reconnecting replaced the large ML-DSA certificate exchange with a TLS pre-shared key and fresh hybrid key exchange. The median UDP payload through the first receipt fell by about 70% on each host. **The round-trip count stays the same.** First contact still uses mutual certificates. No early data is permitted.
 
@@ -28,7 +34,7 @@ For a recorded classroom backup, open `showcase/replay.html` from a downloaded c
 
 ### Build from source
 
-Go 1.27.5 and the checked-in Rust Wasm artifact are sufficient for the main binary. Use Rust 1.98.0 with a native linker to rebuild the state engine. Python 3.11 runs the analyses without external packages. Use a clean Git checkout. Commands below use PowerShell. On Unix use `cp` and `./kite`.
+Go 1.27.5 and the checked-in Rust Wasm artifact are sufficient for the main binary. Use Rust 1.98.0 with a native linker to rebuild the state engine. Python 3.11 runs the analyses without external packages. Use a clean Git checkout. Commands below use PowerShell. For Unix, use `-o kite` and `./kite`.
 
 ```powershell
 rustup target add wasm32-unknown-unknown
@@ -58,6 +64,10 @@ The Go host runs the shared Rust state transition via wazero. Native Rust links 
 python lab/analyze.py
 python lab/sweep.py
 python lab/study.py
+python lab/controls.py
+python lab/conformance.py
+.\kite.exe controls out-controls
+.\kite.exe channels out-channels
 .\kite.exe study out-study
 .\kite.exe bench out-bench
 python lab/analyze.py out-bench
@@ -65,7 +75,7 @@ python lab/analyze.py out-bench
 python lab/sweep.py out-sweep
 ```
 
-Choose fresh output directory names. The three batch commands run on loopback. The standalone script validates and rebuilds the checked-in dashboard data. Timing depends on machine load and software versions. Keep new observations separate from the original measurements.
+Choose fresh output directory names. The batch commands run on loopback. The standalone script validates and rebuilds the checked-in dashboard data. Timing depends on machine load and software versions. Keep new observations separate from the original measurements.
 
 ## How it works
 
@@ -74,6 +84,16 @@ Choose fresh output directory names. The three batch commands run on loopback. T
 3. Accept newer positions. A late commitment can advance saved state without rolling back the display. A receipt means applied in memory. Losing all feedback leaves the writer unsure.
 
 This is an experimental application protocol over QUIC with an explicit TLS/TCP alternative. It is limited to one writer, one reader and a prearranged private route. It does not provide public discovery, durable storage, anonymous routing or a production security guarantee.
+
+## Verify a release
+
+Download the archive and checksum file from the [release page](https://github.com/zamadshakil/kite-p2p/releases). From that folder, use the GitHub CLI to verify the signed build provenance against the exact tag.
+
+```sh
+gh attestation verify Kite-windows-x64.zip --repo zamadshakil/kite-p2p --source-ref refs/tags/v0.3.0
+```
+
+The provenance covers the ZIP. The executables do not carry Authenticode signatures. See [GitHub's verification guide](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations).
 
 ## Documentation
 
@@ -84,6 +104,6 @@ This is an experimental application protocol over QUIC with an explicit TLS/TCP 
 | Research | [First principles](docs/principles.md) · [Protocol matrix](docs/matrix.md) · [56 annotated works](docs/papers.md) · [Practical projects](docs/projects.md) |
 | Review | [Evidence index](results/README.md) · [Benchmarks](docs/benchmarks.md) · [Deployment and open problems](docs/adoption.md) |
 | Presenters | [Speaker guide](showcase/demo.md) · [Editable slides](showcase/index.html) · [Recorded playback](showcase/replay.html) |
-| Contributors | [Contributing](CONTRIBUTING.md) · [Security policy](SECURITY.md) · [Change log](CHANGELOG.md) |
+| Contributors | [Governance](GOVERNANCE.md) · [Contributing](CONTRIBUTING.md) · [Security policy](SECURITY.md) · [Change log](CHANGELOG.md) |
 
 [MIT](LICENSE) for original project material. The bundled [Manrope font](lab/fonts/OFL.txt) retains its own license. See [third-party notices](THIRD_PARTY.md). The cited papers and project names belong to their respective authors.

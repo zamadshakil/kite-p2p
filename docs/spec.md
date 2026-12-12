@@ -51,7 +51,7 @@ TCP carries only 01, 02, 81 and 82 on its single ordered byte stream. A local DA
 
 Assign a new strictly increasing revision to each original preview or commit within this connection. Never wrap. Do not wait on a preview for correctness. Coalesce replaceable previews when queuing. A writer MUST send 02 before its mirrors and MUST wait for a matching 82 or c2 before starting the next commit. This last rule permits bounded deduplication. Send no mirrors on TCP.
 
-The 0.2 reference writers use the [per-path timer](extensions.md#receipt-timer). If a commit lacks a receipt at the next interval, send at most one 42 and stop after three copies total. Keep the stream active and use only congestion-controlled DATAGRAMs on the same authenticated connection. Timer constants are experimental policy. A conforming sender MAY omit every copy. The 0.1 archive used the last round trip plus 25% with a 16 ms floor.
+The 0.3 reference writers use the [per-path timer](extensions.md#receipt-timer). If a commit lacks a receipt at the next interval, send at most one 42 and stop after three copies total. Keep the stream active and use only congestion-controlled DATAGRAMs on the same authenticated connection. Timer constants are experimental policy. A conforming sender MAY omit every copy. The 0.1 archive used the last round trip plus 25% with a 16 ms floor.
 
 Accept only an empty response matching expected lane, revision and kind. A c2 presupposes a mirror send. Discard late receipts for earlier revisions. The CLI waits 200 ms for a preview, the demo 150 ms. The commit receipt deadline is three seconds. On expiry, report **unknown**, end the session and reconcile at the application before a retry. The experimental batch harness measures a different 450 ms receiver window.
 
@@ -60,7 +60,7 @@ Accept only an empty response matching expected lane, revision and kind. A c2 pr
 Initialize D (displayed), C (committed), S (highest original on stream) and M (highest installed mirror) to zero. Keep the two current values separately. Process both lanes serially. Validate framing, direction and lane first. An error MUST leave application values unchanged and terminate processing.
 
 1. For preview n ≤ D, discard without receipt. Otherwise replace displayed with n and send 81.
-2. On a stream commit require n > S. Assign S = n. A mirror never updates S.
+2. On a stream commit require n > S. Stage S = n and install it only if all checks pass. A mirror never updates S.
 3. For QUIC commit or mirror n ≤ C, reject a stream original beyond M or any n = C with different contents. For n = C with matching contents, reissue its lane receipt without applying again. Silently discard an older permitted copy. TCP has no mirror exception and rejects repeated commits.
 4. For a new commit or mirror reject n = D, which would reuse a preview revision. Store C = n and the payload. If this was a mirror, set M = n. Replace the display only if n > D. Emit 82 or c2 after installation.
 5. Release state on close. Unknown types, zero revisions, nonempty receipts, impossible lengths, truncated frames, conflicting current contents or wrong lanes are errors. The reference closes at the application boundary. Do not depend on an error string or a specific QUIC close code.
@@ -71,6 +71,19 @@ Initialize D (displayed), C (committed), S (highest original on stream) and M (h
 
 Validate a candidate against the application schema before installing it or advancing stream state. On rejection discard the candidate, send no receipt and abort. A successful receipt means acceptance in volatile memory. On a partial header or payload the receiver MUST report truncation even after transport close. Only a record boundary admits a clean close. An error terminates processing. A commit budget includes admission, write, repairs and receipt. An outcome is unknown after dispatch without confirmation. Reconnect starts with a new full snapshot agreed by the application.
 
+### Closure and versioning
+
+| QUIC code | Local meaning |
+|---:|---|
+| 0 | Normal session end at a record boundary |
+| 1 | Aborted session, cancellation, transport failure or unspecified error |
+| 2 | Detected invalid state transition or malformed record |
+| 3 | Application rejected a proposed snapshot |
+
+These application codes are local conventions. Transport errors, resets and races can hide them. A peer MUST NOT infer acceptance or rejection from connection closure. TCP has no application error packet. Never send a diagnostic containing payloads or credentials.
+
+The 900-byte cap leaves space for framing and transport overhead on ordinary paths. Negotiation alone does not guarantee capacity. Reject unknown kinds and unsupported profiles, including unexpected extensions. Do not reinterpret a frame in a different profile. Deploy a new identifier for incompatible changes. Bind a single object, encoding, allowed writer, schema revision and maximum size in the authenticated provisioning record. This version has no on-wire schema negotiation or cross-session deduplication. After reconnect, choose authoritative state outside Kite and send a full commit before relying on new previews.
+
 ## 7. Conformance and change control
 
-A version change requires a distinct application protocol identifier and shared review. The current identifier is local and experimental. Start with [machine-readable vectors](vectors.json), test both lanes including out-of-order delivery, test incorrect identity and an expired certificate, then exercise a complete exchange with the [independent writer](../examples/tlswriter/writer.go). Source anchors are [identity](../internal/session/identity.go), [transport](../internal/session/link.go), [copy policy](../internal/session/repair.go), [Rust core](../src/lib.rs) and [host](../internal/session/engine.go). The Rust transition API expects the host to filter duplicate copies first.
+A version change requires a distinct application protocol identifier and shared review. The current identifier is local and experimental. Start with [machine-readable vectors](vectors.json), test both lanes including out-of-order delivery, test incorrect identity and an expired certificate, then exercise a complete exchange with the [independent writer](../examples/tlswriter/writer.go). Source anchors are [identity](../internal/session/identity.go), [transport](../internal/session/link.go), [copy policy](../internal/session/repair.go), [Rust core](../src/lib.rs) and [host](../internal/session/engine.go). The Rust `session::Session` stages duplicate handling and receipt decisions. The lower-level `Receiver` and WebAssembly export expect the host to filter duplicates first.

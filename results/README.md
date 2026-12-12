@@ -1,5 +1,11 @@
 # Evidence index
 
+## 0.3 control studies
+
+[Method and interpretation](../docs/controls.md) · [Summaries](v03/summary.csv) · [Paired estimates](v03/paired.csv) · [Held-out timer rows](v03/held-out.csv) · [Recompute](../lab/controls.py)
+
+Hosted Linux is primary. Windows is secondary. Only the [HTTPS timings](v03/wifi-https.csv) traverse a physical wireless path. All 0.3 protocol trials use controlled local endpoints.
+
 - [Version 0.2](v02) contains Windows and hosted Linux observations, the receiver comparison, QEMU results and the dashboard input. [Study method and provenance](../docs/evaluation.md) explains the columns, versions and caveats. The entries below belong to 0.1.
 
 - [baseline](baseline) contains 168 cold starts, 13,440 warm exchanges and 216 two-cut trials. [duration](duration) contains 648 additional trials. Analyze with [analyze.py](../lab/analyze.py) and [sweep.py](../lab/sweep.py).

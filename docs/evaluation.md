@@ -1,5 +1,7 @@
 # Kite 0.2 measurements
 
+Use hosted Linux as the primary series. Windows ran alongside other work and is descriptive. The [later-condition analysis](controls.md) separates the five conditions added after timer selection.
+
 The practical question is whether a reader can display fresh previews, recover a final position and reconnect cheaply. These experiments measure different things. A receipt is an application acknowledgment. Arrival is the time a local receiver applied the final snapshot. The host comparison uses receipts only.
 
 ## Final delivery under interruptions

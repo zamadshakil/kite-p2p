@@ -20,9 +20,13 @@ Unpack the Windows release. Start `kite.exe demo` in a terminal. Open the printe
 3. **Challenge the design.** Select WireGuard matched and 110 ms. Run again and choose Final position. The fixed move burst can end before this gap closes, so do not promise a fresh move. The stream can still deliver the final position after the copies are exhausted. Repeat at 75 ms against QUIC stream, then try a clean link. Report whatever occurs. Live timings can disagree with the archive.
 4. **Test a reconnect.** In Benchmarks choose Reconnect, then Test six pairs. Explain that the second connection needs the first one to issue a ticket. Report both timing and bytes. Click Recovery to see a tradeoff at 10 ms each way and a 75 ms cut. Hosts separates Windows, hosted Linux and private guests. The signal and relay tests appear in the [developer guide](../docs/sdks.md).
 
-Slides 8 to 11 use the archived 0.1 study. Slides 12 to 14 cover 0.2. Use the recorded replay if the local demonstration is unavailable. All 15 slides include presenter notes.
+Slides 8 to 11 use the archived 0.1 study. Slides 12 and 13 cover 0.2. Slides 14 and 15 compare 0.3 with a stream-per-update control and matched datagram policies. Slide 16 adds the WebRTC comparison. Slide 17 covers interoperability. Use the recorded replay if the local demonstration is unavailable. All 18 slides include presenter notes.
 
 If the control page stops responding, restart the executable and use the new URL. If the room prevents loopback use, open the explicitly labeled recorded replay and select the saved cuts. If a graph has no arrival, inspect Saved and the JSON. A missing event has a negative timestamp. The replay cannot collect a new trial.
+
+## The 0.3 comparison
+
+Open [the analysis](../docs/controls.md) for the denominators. On the five later conditions, Kite finished earlier than QUIC with resets in 32 of 40 pairs. All 40 releases arrived on both policies. In the longer-delay test, the matched datagram policies tied Kite at 23/24. The first experiment cost 96 extra application copies. The second uses a synthetic delay from a measured HTTPS route. No physical Kite WAN test was performed.
 
 ## Questions from the panel
 

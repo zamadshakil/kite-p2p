@@ -54,17 +54,22 @@ for host in ("linux", "windows"):
                      sum(int(r["copies"]) for r in group)])
     rows = read(dest / (host + ".csv"))
     assert len(rows) == 320
-    for series in ("later", "trace-delay"):
-        samples = [r for r in rows if r["series"] == series]
+    channels = read(dest / ("channels-" + host + ".csv"))
+    assert len(channels) == 128
+    for series in ("later", "trace-delay", "channels-later", "channels-trace-delay"):
+        extra = series.startswith("channels-")
+        modes = ["Kite", "WebRTC SCTP"] if extra else policies
+        samples = [r for r in (channels if extra else rows)
+                   if r["series"] == series.removeprefix("channels-")]
         keys = ([(i, 5000, g) for i in range(1, 9) for g in (15, 35, 60, 90, 140)]
-                if series == "later" else
+                if series.endswith("later") else
                 [(i, lag, g) for i, lag in enumerate(delays, 1) for g in (0, 75)])
-        expected = Counter((i, lag, g, mode) for i, lag, g in keys for mode in policies)
+        expected = Counter((i, lag, g, mode) for i, lag, g in keys for mode in modes)
         actual = Counter((int(r["pair"]), int(r["lag_us"]), int(r["gap_ms"]), r["mode"])
                          for r in samples)
         assert actual == expected
         times = {}
-        for mode in policies:
+        for mode in modes:
             group = [r for r in samples if r["mode"] == mode]
             current = {(int(r["pair"]), int(r["lag_us"]), int(r["gap_ms"])): int(r["final_us"])
                        for r in group}
@@ -95,4 +100,4 @@ for host in ("linux", "windows"):
 save("summary.csv", table)
 save("paired.csv", comparisons)
 save("held-out.csv", held)
-print("Verified 640 matched trials and 400 historical later-condition trials")
+print("Verified 896 matched trials and 400 historical later-condition trials")

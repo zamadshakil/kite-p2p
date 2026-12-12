@@ -363,8 +363,8 @@
         </div>
         <footer>
           <a href="https://github.com/zamadshakil/kite-p2p/blob/main/README.md"
-            >Experimental protocol 02 / 12 December 2026</a
-          ><span>01 / 15</span>
+            >Experimental protocol 02 / 13 December 2026</a
+          ><span>01 / 18</span>
         </footer>
         <aside>
           Speaker 1. Ask the audience to imagine sharing a whiteboard on a poor connection. Move a
@@ -396,7 +396,7 @@
         <footer>
           <a href="https://github.com/zamadshakil/kite-p2p/blob/main/showcase/live.png"
             >Captured from the live peer link. Both endpoints ran locally.</a
-          ><span>02 / 15</span>
+          ><span>02 / 18</span>
         </footer>
         <aside>
           Speaker 1. The dashed ring is the saved value. If the final release disappears there may
@@ -440,7 +440,7 @@
           <a href="https://github.com/zamadshakil/kite-p2p/blob/main/docs/projects.md"
             >RFC 9000, RFC 9221, RFC 8831 and Valve GameNetworkingSockets. See the project
             review.</a
-          ><span>03 / 15</span>
+          ><span>03 / 18</span>
         </footer>
         <aside>
           Speaker 1. We use these ideas. We do not claim to have invented mixed reliability. The
@@ -494,7 +494,7 @@
           <a href="https://github.com/zamadshakil/kite-p2p/blob/main/examples/state.rs"
             >Illustrative delivery order. Run cargo run --example state to check the first two
             events.</a
-          ><span>04 / 15</span>
+          ><span>04 / 18</span>
         </footer>
         <aside>
           Speaker 2. Revision 8 was sent before 9. The datagram overtook the stream. Keeping only
@@ -532,8 +532,8 @@
         </div>
         <footer>
           <a href="https://github.com/zamadshakil/kite-p2p/blob/main/repair.go"
-            >Kite 0.2 uses a 25 ms minimum. With no prior sample it starts at 100 ms.</a
-          ><span>05 / 15</span>
+            >Kite 0.3 uses a 25 ms minimum. With no prior sample it starts at 100 ms.</a
+          ><span>05 / 18</span>
         </footer>
         <aside>
           Speaker 2. A shorter delay costs more traffic. We stop on a receipt. The datagram controls
@@ -575,7 +575,7 @@
         <footer>
           <a href="https://github.com/zamadshakil/kite-p2p/blob/main/docs/security.md"
             >RFC 10024, FIPS 203 and 204, RFC 9881. ML-DSA for TLS remains a draft at review.</a
-          ><span>06 / 15</span>
+          ><span>06 / 18</span>
         </footer>
         <aside>
           Speaker 2. A public key does not identify a person by itself. Pin verification is the
@@ -608,7 +608,7 @@
           <a href="https://github.com/zamadshakil/kite-p2p/blob/main/showcase/demo.md"
             >The dashboard runs three rounds of concurrent pairs. The following results come from
             the original 0.1 study.</a
-          ><span>07 / 15</span>
+          ><span>07 / 18</span>
         </footer>
         <aside>
           Speaker 3. Switch to the running app. Show the 24 ms cut on a single stream. Pause replay
@@ -648,7 +648,7 @@
           <a href="https://github.com/zamadshakil/kite-p2p/blob/main/results/baseline/summary.json"
             >Median time from cut start to first post-cut move. 24 ms cut, 10 ms each way, 12 trials
             per path.</a
-          ><span>08 / 15</span>
+          ><span>08 / 18</span>
         </footer>
         <aside>
           Speaker 3. The first fresh move must have been generated after the cut. The stream showed
@@ -683,15 +683,14 @@
           </div>
         </div>
         <p class="sub">
-          Every path shown saved 12 of 12 releases. The matched controls also benefited from
-          retries.
+          All five policies delivered 12 of 12. A repeat run reversed the small lead over the matched controls.
         </p>
         <footer>
           <a
             href="https://github.com/zamadshakil/kite-p2p/blob/main/results/baseline/interruption.csv"
             >Median time from release to installation. 24 ms cut, 10 ms each way. Equal application
             copy budget for matched paths.</a
-          ><span>09 / 15</span>
+          ><span>09 / 18</span>
         </footer>
         <aside>
           Speaker 4. Distinguish installation from round-trip confirmation. These figures use the
@@ -748,7 +747,7 @@
           <a href="https://github.com/zamadshakil/kite-p2p/blob/main/results/duration/breakdown.csv"
             >Separate sweep. Each time is the median for 12 of 12 saved positions. 10 ms delay each
             way. 450 ms deadline.</a
-          ><span>10 / 15</span>
+          ><span>10 / 18</span>
         </footer>
         <aside>
           Speaker 4. This is a separate run. Timer-based redundancy is not free. At 75 and 110 ms
@@ -805,7 +804,7 @@
           <a href="https://github.com/zamadshakil/kite-p2p/blob/main/docs/benchmarks.md"
             >Loopback. 12 cold and 960 warm observations per row. Rounded bytes include both
             directions. Different authentication profiles.</a
-          ><span>11 / 15</span>
+          ><span>11 / 18</span>
         </footer>
         <aside>
           Speaker 4. Larger key shares, certificates and signatures travel over multiple packets.
@@ -840,7 +839,7 @@
           <a href="https://github.com/zamadshakil/kite-p2p/blob/main/docs/evaluation.md"
             >24 pairs per host on loopback. Excludes the first contact that obtained the ticket. No
             early data.</a
-          ><span>12 / 15</span>
+          ><span>12 / 18</span>
         </footer>
         <aside>
           Speaker 4. Open Benchmarks and press Test six pairs. The ticket remembers an authenticated
@@ -897,7 +896,7 @@
           <a href="https://github.com/zamadshakil/kite-p2p/blob/main/docs/evaluation.md"
             >120 trials per row. Fifteen conditions with equal weight. Time runs from release to
             application in memory.</a
-          ><span>13 / 15</span>
+          ><span>13 / 18</span>
         </footer>
         <aside>
           Speaker 4. The 95th percentile measures the slower end of the distribution. Our median got
@@ -912,7 +911,76 @@
               <path fill="#344be6" d="M1 21 19 3h17L18 21zM1 23h17l15 15H16z" />
               <path fill="#94aaff" d="M21 21 38 4v17L30 29Z" /></svg
             >Kite</span
-          ><span>Kite 0.2 · Adoption</span>
+          ><span>Kite 0.3 · Stream cancellation</span>
+        </div>
+        <h2>A separate stream for every move</h2>
+        <table class="data">
+          <tr><th>Policy</th><th>By 450 ms</th><th>Median</th><th>95th percentile</th></tr>
+          <tr class="focus"><td>Kite</td><td>40 / 40</td><td>87.37 ms</td><td>167.17 ms</td></tr>
+          <tr><td>QUIC with resets</td><td>40 / 40</td><td>159.39 ms</td><td>294.85 ms</td></tr>
+          <tr><td>One QUIC stream</td><td>40 / 40</td><td>157.01 ms</td><td>252.31 ms</td></tr>
+        </table>
+        <p class="sub">Kite finished earlier than the reset policy in 32 of 40 pairs. All three delivered every final position.</p>
+        <footer>
+          <a href="https://github.com/zamadshakil/kite-p2p/blob/main/docs/controls.md">Hosted Linux · 5 ms each way · Five cut lengths · Eight runs per cut</a>
+          <span>14 / 18</span>
+        </footer>
+        <aside>Speaker 4. Each new move cancels the previous preview stream in the reset policy. The final position still needs to arrive. Kite sent 96 additional application copies across 40 releases. The median paired saving was 32.14 ms. The gap between separate medians answers a different question.</aside>
+      </section>
+      <section class="">
+        <div class="nav">
+          <span class="brand"
+            ><svg viewBox="0 0 40 40" width="35" height="35" aria-hidden="true">
+              <path fill="#344be6" d="M1 21 19 3h17L18 21zM1 23h17l15 15H16z" />
+              <path fill="#94aaff" d="M21 21 38 4v17L30 29Z" /></svg
+            >Kite</span
+          ><span>Kite 0.3 · Longer delays</span>
+        </div>
+        <h2>Where the comparison gets close</h2>
+        <table class="data">
+          <tr><th>Policy</th><th>Delivered</th><th>Missed</th><th>Median if delivered</th></tr>
+          <tr class="focus"><td>Kite</td><td>23 / 24</td><td>1</td><td>110.54 ms</td></tr>
+          <tr><td>Matched QUIC</td><td>23 / 24</td><td>1</td><td>110.51 ms</td></tr>
+          <tr><td>Matched WireGuard</td><td>23 / 24</td><td>1</td><td>110.51 ms</td></tr>
+          <tr><td>QUIC with resets</td><td>19 / 24</td><td>5</td><td>70.33 ms</td></tr>
+        </table>
+        <p class="sub">The three copy policies tied on delivery. The reset policy missed more releases and had a lower median among successes.</p>
+        <footer>
+          <a href="https://github.com/zamadshakil/kite-p2p/blob/main/docs/controls.md">Hosted Linux · 12 delays from HTTPS timings · Local simulation · 450 ms limit</a>
+          <span>15 / 18</span>
+        </footer>
+        <aside>Speaker 4. The laptop retrieved a project file over Wi-Fi. Half of each observed TCP setup interval became the one-way delay on loopback. We did not run a physical Kite session across the internet. The median of the matched QUIC differences was near zero and its interval crossed zero.</aside>
+      </section>
+      <section class="">
+        <div class="nav">
+          <span class="brand"
+            ><svg viewBox="0 0 40 40" width="35" height="35" aria-hidden="true">
+              <path fill="#344be6" d="M1 21 19 3h17L18 21zM1 23h17l15 15H16z" />
+              <path fill="#94aaff" d="M21 21 38 4v17L30 29Z" /></svg
+            >Kite</span
+          ><span>Kite 0.3 · WebRTC</span>
+        </div>
+        <h2>What if we use data channels?</h2>
+        <table class="data">
+          <tr><th>Workload</th><th>Kite</th><th>WebRTC</th><th>Time limit</th></tr>
+          <tr class="focus"><td>Five interruptions</td><td>40 of 40</td><td>24 of 40</td><td>450 ms</td></tr>
+          <tr><td>Longer delays</td><td>23 of 24</td><td>12 of 24</td><td>450 ms</td></tr>
+        </table>
+        <p class="sub">WebRTC used an unreliable channel for moves and a reliable one for releases. A late release counts as a miss even if SCTP would deliver it later.</p>
+        <footer>
+          <a href="https://github.com/zamadshakil/kite-p2p/blob/main/docs/controls.md#webrtc-data-channels">Separate hosted Linux study · Pion WebRTC · Synthetic interruptions on loopback</a>
+          <span>16 / 18</span>
+        </footer>
+        <aside>Speaker 4. This is one native WebRTC configuration. Kite sent 96 extra application copies in the first workload and 11 in the second. WebRTC used no extra application copies. The twelve uncut WebRTC trials at longer delays all met the deadline. The twelve interrupted ones all missed it. Do not generalize to every browser or network.</aside>
+      </section>
+      <section class="">
+        <div class="nav">
+          <span class="brand"
+            ><svg viewBox="0 0 40 40" width="35" height="35" aria-hidden="true">
+              <path fill="#344be6" d="M1 21 19 3h17L18 21zM1 23h17l15 15H16z" />
+              <path fill="#94aaff" d="M21 21 38 4v17L30 29Z" /></svg
+            >Kite</span
+          ><span>Kite 0.3 · Adoption</span>
         </div>
         <h2>Rust and Go speak the same protocol</h2>
         <div class="rows">
@@ -940,9 +1008,9 @@
         </div>
         <footer>
           <a href="https://github.com/zamadshakil/kite-p2p/blob/main/docs/sdks.md"
-            >Both implementations share state logic. The Go SDK adds invitations and reconnects. No
+            >Both SDKs share state logic and support invitations and reconnects. No
             independent security audit.</a
-          ><span>14 / 15</span>
+          ><span>17 / 18</span>
         </footer>
         <aside>
           Speaker 4. Each peer checks a certificate pin. The Rust endpoint runs without Go. Explain
@@ -969,7 +1037,7 @@
         <footer>
           <a href="https://github.com/zamadshakil/kite-p2p/blob/main/README.md"
             >github.com/zamadshakil/kite-p2p</a
-          ><span>15 / 15</span>
+          ><span>18 / 18</span>
         </footer>
         <aside>
           Invite the panel to select a gap or compare with the base policy. Keep the limitations

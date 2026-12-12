@@ -18,7 +18,7 @@
 
 The [optional Go profiles](extensions.md) add two trust boundaries. A reconnect authenticates via a TLS resumption secret established under the original mutual handshake. Keep that memory private and discard both profiles on rotation. A signed invitation exposes temporary ICE credentials to the signaling channel. Restrict that channel to the intended peers. TURN sees addressing, timing and sizes. Use only an approved service and short-lived accounts. The example uses TURN over UDP and supplies no relay service.
 
-Keep keys outside source control on a private volume. Windows file ACLs are inherited, so a Unix file mode alone is insufficient. Reissue the identity and reverify pins after exposure, expiry or uncertain custody. Avoid sensitive content. Stop the demo after use. Use network policy approved by the operator. No public listener, system VPN, sustained traffic test or third-party security test is needed for any result.
+Keep keys outside source control on a private volume. The Go generator creates a protected owner-only Windows DACL. The Rust generator limits access to the current SID before writing the PEM. Use a trusted directory and check permissions after copying files. Keep the entire signaling folder private too. On Unix the file mode is 0600 at creation. Reissue the identity and reverify pins after exposure, expiry or uncertain custody. Avoid sensitive content. Stop the demo after use. Use network policy approved by the operator. No public listener, system VPN, sustained traffic test or third-party security test is needed for any result.
 
 ## Evidence boundary
 

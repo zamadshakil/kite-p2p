@@ -27,6 +27,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
           rustup toolchain install 1.98.0 --profile minimal
+          $env:RUSTUP_TOOLCHAIN = '1.98.0'
           $env:CGO_ENABLED = '0'
           $env:CARGO_ENCODED_RUSTFLAGS = ("--remap-path-prefix=$PWD=kite","--remap-path-prefix=$env:USERPROFILE=builder" -join [char]31)
           New-Item -ItemType Directory -Path package
@@ -40,7 +41,14 @@ jobs:
           $env:KITE_NATIVE = (Resolve-Path package/kite-native.exe).Path
           go test -timeout 120s -count=1 -run TestNative .
           Copy-Item README.md,LICENSE,THIRD_PARTY.md,SECURITY.md,CHANGELOG.md package/
-          Copy-Item docs -Recurse -Destination package/docs
+          Copy-Item docs,showcase,results -Recurse -Destination package/
+          New-Item -ItemType Directory -Path package/lab
+          Copy-Item lab/fonts -Recurse -Destination package/lab/
+          Copy-Item lab/conformance.py,lab/controls.py -Destination package/lab/
+          python lab/notices.py package
+          python lab/conformance.py
+          Copy-Item START-HERE.txt package/
+          if (Get-ChildItem package -File -Recurse | Where-Object { $_.Name -match '\.(key|pem|pfx|crt|kite-offer|kite-answer)$' }) { throw 'Unexpected credential file' }
           git rev-parse HEAD | Set-Content -Encoding ascii package/REVISION.txt
           Compress-Archive -Path package/* -DestinationPath Kite-windows-x64.zip
           $hash=(Get-FileHash Kite-windows-x64.zip -Algorithm SHA256).Hash.ToLower()
@@ -62,6 +70,7 @@ jobs:
     permissions:
       actions: read
       attestations: read
+      artifact-metadata: read
       contents: write
     steps:
       - name: Publish only the attested archive for this tag

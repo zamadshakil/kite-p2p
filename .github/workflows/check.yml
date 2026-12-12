@@ -52,6 +52,8 @@ jobs:
           python lab/sweep.py
           python lab/study.py
           python lab/controls.py
+          python lab/conformance.py
+          python lab/conformance.py python lab/conformance.py --reference
           git diff --exit-code --ignore-space-at-eol -- results
 
   windows:

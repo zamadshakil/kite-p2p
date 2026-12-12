@@ -1,5 +1,7 @@
 # Contributing
 
+Follow the [code of conduct](CODE_OF_CONDUCT.md) and [review policy](GOVERNANCE.md). If you want a self-contained task, implement a reader from [the specification](docs/spec.md) in another language and run the [offline adapter](docs/conformance.md). For measurement work see the [paired controls](docs/controls.md).
+
 Open an issue describing the user-visible behavior, the condition where it fails and the smallest test that distinguishes the change. Keep comparisons on loopback or explicitly authorized private test devices. Never upload certificates, keys, session URLs, packet captures with private contents or student identifiers.
 
 1. Follow the [build guide](README.md). Submit Rust and Go tests for state and wire changes. Rebuild the Wasm file with Rust 1.98.0. Explain changes to [the profile](docs/spec.md) and update vectors in the same patch.

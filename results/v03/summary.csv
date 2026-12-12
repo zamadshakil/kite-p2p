@@ -9,6 +9,10 @@ linux,trace-delay,QUIC reset,24,19,70.325,447.837,24,124.528,167.519,0
 linux,trace-delay,QUIC stream,24,17,70.333,448.627,12,67.847,111.06,0
 linux,trace-delay,QUIC matched,24,23,110.509,274.137,24,125.7975,167.208,11
 linux,trace-delay,WG matched,24,23,110.513,274.005,24,125.5485,166.716,11
+linux,channels-later,Kite,40,40,87.902,167.764,24,41.713,67.648,96
+linux,channels-later,WebRTC SCTP,40,24,322.313,396.79,24,41.439,67.43,0
+linux,channels-trace-delay,Kite,24,23,111.075,274.21,24,125.383,165.831,11
+linux,channels-trace-delay,WebRTC SCTP,24,12,67.7545,111.204,24,125.5475,165.733,0
 windows,later,Kite,40,40,101.9465,177.424,34,68.44,152.398,88
 windows,later,QUIC reset,40,40,151.9925,241.184,34,66.538,152.505,0
 windows,later,QUIC stream,40,40,144.162,289.481,35,80.275,240.686,0
@@ -19,3 +23,7 @@ windows,trace-delay,QUIC reset,24,21,88.174,447.661,24,124.5225,166.019,0
 windows,trace-delay,QUIC stream,24,17,71.146,433.73,13,69.273,286.813,0
 windows,trace-delay,QUIC matched,24,23,119.599,273.073,24,128.5795,166.266,11
 windows,trace-delay,WG matched,24,23,111.596,269.798,24,126.123,163.77,11
+windows,channels-later,Kite,40,40,88.4105,169.213,32,55.3465,97.923,96
+windows,channels-later,WebRTC SCTP,40,24,326.5255,405.929,30,43.613,181.36,0
+windows,channels-trace-delay,Kite,24,24,171.8375,313.403,24,125.3125,167.706,11
+windows,channels-trace-delay,WebRTC SCTP,24,12,67.501,110.603,24,123.903,168.164,0

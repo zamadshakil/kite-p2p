@@ -77,6 +77,13 @@ func channelFixture() (*fixture, error) {
 		return nil, err
 	}
 	f.a, f.b = left, right
+	// Metrics are already complete. Stop both producers before either
+	// ICE mux loses its destination, then let queued loopback reads drain.
+	f.quiesce = func() {
+		f.ab.closing.Store(true)
+		f.ba.closing.Store(true)
+		time.Sleep(5 * time.Millisecond)
+	}
 	connected := false
 	defer func() {
 		if !connected {
