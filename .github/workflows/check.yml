@@ -1,0 +1,36 @@
+name: Check implementation
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: Verify Rust core and embedded module
+        run: |
+          rustup toolchain install 1.98.0 --profile minimal --target wasm32-unknown-unknown
+          cargo +1.98.0 test --locked
+          cargo +1.98.0 run --locked --example state
+          cargo +1.98.0 build --locked --release --target wasm32-unknown-unknown
+          cp target/wasm32-unknown-unknown/release/kite_state.wasm lab/
+      - name: Verify endpoints
+        run: |
+          go mod verify
+          go vet ./...
+          go test -count=1 -timeout 90s ./...
+          go build -trimpath -o /tmp/kite .
+      - name: Recompute archived measurements
+        run: |
+          python lab/analyze.py
+          python lab/sweep.py
+          git diff --exit-code --ignore-space-at-eol -- results

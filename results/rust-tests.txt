@@ -1,0 +1,13 @@
+running 5 tests
+test tests::reordered ... ok
+test tests::vector ... ok
+test tests::all_delivery_orders ... ok
+test tests::invalid_never_mutates ... ok
+test tests::mirror_uses_datagram_only ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

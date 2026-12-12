@@ -1,0 +1,6 @@
+# Evidence index
+
+- [baseline](baseline) contains 168 cold starts, 13,440 warm exchanges and 216 two-cut trials. [duration](duration) contains 648 additional trials. Analyze with [analyze.py](../lab/analyze.py) and [sweep.py](../lab/sweep.py).
+- [Live samples](live-24ms.json) are exports of three concurrent rounds. Filenames identify the chosen cut. Each row records actual arrival times, copies, estimated timer and the negotiated profile. These traces are not pooled into the batch results.
+- [Build information](build.txt), [Go test log](tests.txt), [ten shuffled runs](repeat.txt), [Rust test log](rust-tests.txt), [independent processes and UI](smoke.txt).
+- CSV times use the unit in the header. Negative elapsed event fields indicate no observation. The final-state column represents the last confirmed revision at the measurement deadline. UDP byte counters stop at the first receipt. In the interruption tables, extra_send is a count of additional application copies and candidate_timer_us is the policy interval, even when a control does not use that timer. See [method and caveats](../docs/benchmarks.md).

@@ -1,0 +1,3 @@
+ok  	github.com/zamadshakil/kite-p2p	24.923s
+?   	github.com/zamadshakil/kite-p2p/examples/send	[no test files]
+?   	github.com/zamadshakil/kite-p2p/examples/tlswriter	[no test files]

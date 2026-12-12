@@ -1,0 +1,397 @@
+{
+  "cold_n": 168,
+  "warm_n": 13440,
+  "runs": 216,
+  "latency": [
+    {
+      "size": 64,
+      "path": "Kite TCP",
+      "cold_ms": 6.4742,
+      "bytes": null,
+      "warm_us": 115.4,
+      "p95_us": 205.6,
+      "round_min": 103.85,
+      "round_max": 142.0
+    },
+    {
+      "size": 64,
+      "path": "Kite commit",
+      "cold_ms": 8.3816,
+      "bytes": 19167.5,
+      "warm_us": 240.75,
+      "p95_us": 471.3,
+      "round_min": 201.9,
+      "round_max": 338.0
+    },
+    {
+      "size": 64,
+      "path": "Kite preview",
+      "cold_ms": 8.4407,
+      "bytes": 19166.5,
+      "warm_us": 206.2,
+      "p95_us": 437.2,
+      "round_min": 192.1,
+      "round_max": 244.45
+    },
+    {
+      "size": 64,
+      "path": "QUIC classical",
+      "cold_ms": 3.3385,
+      "bytes": 4126.5,
+      "warm_us": 229.35,
+      "p95_us": 391.8,
+      "round_min": 186.6,
+      "round_max": 273.45
+    },
+    {
+      "size": 64,
+      "path": "QUIC datagram",
+      "cold_ms": 7.8081,
+      "bytes": 19188.5,
+      "warm_us": 198.4,
+      "p95_us": 378.8,
+      "round_min": 178.3,
+      "round_max": 226.65
+    },
+    {
+      "size": 64,
+      "path": "QUIC stream",
+      "cold_ms": 7.7046,
+      "bytes": 19185.0,
+      "warm_us": 231.45,
+      "p95_us": 443.6,
+      "round_min": 206.55,
+      "round_max": 299.1
+    },
+    {
+      "size": 64,
+      "path": "WG UDP",
+      "cold_ms": 3.2731,
+      "bytes": 448.0,
+      "warm_us": 248.6,
+      "p95_us": 432.0,
+      "round_min": 216.2,
+      "round_max": 292.15
+    },
+    {
+      "size": 768,
+      "path": "Kite TCP",
+      "cold_ms": 6.481,
+      "bytes": null,
+      "warm_us": 132.75,
+      "p95_us": 229.2,
+      "round_min": 91.7,
+      "round_max": 153.55
+    },
+    {
+      "size": 768,
+      "path": "Kite commit",
+      "cold_ms": 8.0573,
+      "bytes": 19872.0,
+      "warm_us": 237.45,
+      "p95_us": 376.9,
+      "round_min": 161.7,
+      "round_max": 268.95
+    },
+    {
+      "size": 768,
+      "path": "Kite preview",
+      "cold_ms": 7.3394,
+      "bytes": 19867.0,
+      "warm_us": 214.6,
+      "p95_us": 364.5,
+      "round_min": 180.15,
+      "round_max": 238.5
+    },
+    {
+      "size": 768,
+      "path": "QUIC classical",
+      "cold_ms": 3.6147,
+      "bytes": 4831.0,
+      "warm_us": 243.2,
+      "p95_us": 448.6,
+      "round_min": 210.0,
+      "round_max": 301.7
+    },
+    {
+      "size": 768,
+      "path": "QUIC datagram",
+      "cold_ms": 7.5082,
+      "bytes": 19893.0,
+      "warm_us": 214.45,
+      "p95_us": 440.8,
+      "round_min": 182.8,
+      "round_max": 245.7
+    },
+    {
+      "size": 768,
+      "path": "QUIC stream",
+      "cold_ms": 7.0812,
+      "bytes": 19875.0,
+      "warm_us": 228.45,
+      "p95_us": 363.8,
+      "round_min": 179.4,
+      "round_max": 257.9
+    },
+    {
+      "size": 768,
+      "path": "WG UDP",
+      "cold_ms": 3.178,
+      "bytes": 1152.0,
+      "warm_us": 269.3,
+      "p95_us": 556.2,
+      "round_min": 219.1,
+      "round_max": 312.3
+    }
+  ],
+  "loss": [
+    {
+      "lag": 0,
+      "path": "Kite",
+      "fresh_ms": 27.104,
+      "fresh_seen": 12,
+      "moves": 13.0,
+      "aged": 0,
+      "release_ms": 33.2325,
+      "success": 12,
+      "gaps": 12
+    },
+    {
+      "lag": 0,
+      "path": "Kite base",
+      "fresh_ms": 27.7405,
+      "fresh_seen": 12,
+      "moves": 13.0,
+      "aged": 0,
+      "release_ms": 32.684,
+      "success": 12,
+      "gaps": 12
+    },
+    {
+      "lag": 0,
+      "path": "QUIC datagram",
+      "fresh_ms": 26.9545,
+      "fresh_seen": 12,
+      "moves": 13.0,
+      "aged": 0,
+      "release_ms": null,
+      "success": 0,
+      "gaps": 12
+    },
+    {
+      "lag": 0,
+      "path": "QUIC datagram +repeat",
+      "fresh_ms": 27.297,
+      "fresh_seen": 12,
+      "moves": 13.0,
+      "aged": 0,
+      "release_ms": 55.665,
+      "success": 12,
+      "gaps": 12
+    },
+    {
+      "lag": 0,
+      "path": "QUIC matched",
+      "fresh_ms": 27.5755,
+      "fresh_seen": 12,
+      "moves": 13.0,
+      "aged": 0,
+      "release_ms": 33.4485,
+      "success": 12,
+      "gaps": 12
+    },
+    {
+      "lag": 0,
+      "path": "QUIC stream",
+      "fresh_ms": 28.0665,
+      "fresh_seen": 12,
+      "moves": 18.0,
+      "aged": 36,
+      "release_ms": 32.7025,
+      "success": 12,
+      "gaps": 12
+    },
+    {
+      "lag": 0,
+      "path": "WG UDP",
+      "fresh_ms": 27.7555,
+      "fresh_seen": 12,
+      "moves": 13.0,
+      "aged": 0,
+      "release_ms": null,
+      "success": 0,
+      "gaps": 12
+    },
+    {
+      "lag": 0,
+      "path": "WG UDP +repeat",
+      "fresh_ms": 28.084,
+      "fresh_seen": 12,
+      "moves": 13.0,
+      "aged": 0,
+      "release_ms": 56.0625,
+      "success": 12,
+      "gaps": 12
+    },
+    {
+      "lag": 0,
+      "path": "WG matched",
+      "fresh_ms": 27.9455,
+      "fresh_seen": 12,
+      "moves": 13.0,
+      "aged": 0,
+      "release_ms": 33.6375,
+      "success": 12,
+      "gaps": 12
+    },
+    {
+      "lag": 10,
+      "path": "Kite",
+      "fresh_ms": 37.613,
+      "fresh_seen": 12,
+      "moves": 13.0,
+      "aged": 0,
+      "release_ms": 38.1785,
+      "success": 12,
+      "gaps": 12
+    },
+    {
+      "lag": 10,
+      "path": "Kite base",
+      "fresh_ms": 38.1935,
+      "fresh_seen": 12,
+      "moves": 13.0,
+      "aged": 0,
+      "release_ms": 90.4595,
+      "success": 12,
+      "gaps": 12
+    },
+    {
+      "lag": 10,
+      "path": "QUIC datagram",
+      "fresh_ms": 38.374,
+      "fresh_seen": 12,
+      "moves": 13.0,
+      "aged": 0,
+      "release_ms": null,
+      "success": 0,
+      "gaps": 12
+    },
+    {
+      "lag": 10,
+      "path": "QUIC datagram +repeat",
+      "fresh_ms": 38.11,
+      "fresh_seen": 12,
+      "moves": 13.0,
+      "aged": 0,
+      "release_ms": 66.409,
+      "success": 12,
+      "gaps": 12
+    },
+    {
+      "lag": 10,
+      "path": "QUIC matched",
+      "fresh_ms": 38.2145,
+      "fresh_seen": 12,
+      "moves": 13.0,
+      "aged": 0,
+      "release_ms": 38.3625,
+      "success": 12,
+      "gaps": 12
+    },
+    {
+      "lag": 10,
+      "path": "QUIC stream",
+      "fresh_ms": 59.724,
+      "fresh_seen": 12,
+      "moves": 18.0,
+      "aged": 84,
+      "release_ms": 78.6805,
+      "success": 12,
+      "gaps": 12
+    },
+    {
+      "lag": 10,
+      "path": "WG UDP",
+      "fresh_ms": 38.2935,
+      "fresh_seen": 12,
+      "moves": 13.0,
+      "aged": 0,
+      "release_ms": null,
+      "success": 0,
+      "gaps": 12
+    },
+    {
+      "lag": 10,
+      "path": "WG UDP +repeat",
+      "fresh_ms": 38.381,
+      "fresh_seen": 12,
+      "moves": 13.0,
+      "aged": 0,
+      "release_ms": 66.319,
+      "success": 12,
+      "gaps": 12
+    },
+    {
+      "lag": 10,
+      "path": "WG matched",
+      "fresh_ms": 38.3235,
+      "fresh_seen": 12,
+      "moves": 13.0,
+      "aged": 0,
+      "release_ms": 39.269,
+      "success": 12,
+      "gaps": 12
+    }
+  ],
+  "paired": [
+    {
+      "lag": 0,
+      "metric": "first_post_gap_us",
+      "comparison": "QUIC stream minus Kite in ms",
+      "n": 12,
+      "wins": 11,
+      "median": 1.0615,
+      "bootstrap95": [
+        0.4265,
+        1.3715
+      ]
+    },
+    {
+      "lag": 0,
+      "metric": "release_seen_us",
+      "comparison": "QUIC stream minus Kite in ms",
+      "n": 12,
+      "wins": 4,
+      "median": -0.7475,
+      "bootstrap95": [
+        -3.0925,
+        1.973
+      ]
+    },
+    {
+      "lag": 10,
+      "metric": "first_post_gap_us",
+      "comparison": "QUIC stream minus Kite in ms",
+      "n": 12,
+      "wins": 12,
+      "median": 21.419,
+      "bootstrap95": [
+        20.249,
+        22.7385
+      ]
+    },
+    {
+      "lag": 10,
+      "metric": "release_seen_us",
+      "comparison": "QUIC stream minus Kite in ms",
+      "n": 12,
+      "wins": 12,
+      "median": 40.133,
+      "bootstrap95": [
+        37.621,
+        42.05
+      ]
+    }
+  ]
+}
