@@ -1,0 +1,30 @@
+name: Isolated peer measurements
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  peers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Linux host with two processes
+        run: |
+          CGO_ENABLED=0 go build -trimpath -o kite-host ./cmd/kite
+          mkdir receipts
+          python3 lab/hosts/peers.py ./kite-host receipts/linux.csv
+      - name: Two isolated Linux guests
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -qq --no-install-recommends qemu-system-x86 busybox-static cpio linux-image-virtual zstd
+          bash lab/hosts/guests.sh receipts/guests.csv
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: receipts
+          path: receipts/*.csv
+          if-no-files-found: error

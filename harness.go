@@ -1,4 +1,4 @@
-package main
+package kite
 
 // Fixed, in-process benchmark fixtures. Every real socket in this file binds
 // 127.0.0.1. The optional gate acts on ciphertext after the protocol stack.

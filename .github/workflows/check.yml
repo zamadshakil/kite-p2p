@@ -28,7 +28,7 @@ jobs:
           go mod verify
           go vet ./...
           go test -count=1 -timeout 90s ./...
-          go build -trimpath -o /tmp/kite .
+          go build -trimpath -o /tmp/kite ./cmd/kite
       - name: Recompute archived measurements
         run: |
           python lab/analyze.py

@@ -1,9 +1,11 @@
-package main
+package kite
 
 import (
 	"context"
 	"errors"
 	"time"
+
+	"github.com/zamadshakil/kite-p2p/recovery"
 )
 
 // One outstanding commit. A mirror carries the exact same payload and revision.
@@ -43,10 +45,9 @@ func (m *merger) receive(rx *receiver, b []byte, r record, fast, tcp bool) (inst
 	return ok, ok, e
 }
 
-// A deliberately simple experimental timer. No network condition is passed
-// in. Limit redundant work to three congestion-controlled QUIC datagrams.
-const repairBudget = 3
+const repairBudget = recovery.Budget
 
+// The 0.1 control, retained for like-for-like measurements.
 func repairAfter(rtt time.Duration) time.Duration {
 	if rtt <= 0 {
 		return 100 * time.Millisecond
@@ -54,27 +55,45 @@ func repairAfter(rtt time.Duration) time.Duration {
 	return max(16*time.Millisecond, rtt+rtt/4)
 }
 func exchange(l *link, r record, tcp bool, limit time.Duration) (record, bool, error) {
+	return exchangeContext(context.Background(), l, r, tcp, limit)
+}
+func exchangeContext(parent context.Context, l *link, r record, tcp bool, limit time.Duration) (record, bool, error) {
+	if e := parent.Err(); e != nil {
+		return record{}, false, e
+	}
 	start := time.Now()
 	if err := l.send(r, r.Kind == preview && !tcp); err != nil {
 		return record{}, false, err
 	}
 	end := start.Add(limit)
-	delay := repairAfter(l.rtt)
-	hedge := start.Add(delay)
+	if d, ok := parent.Deadline(); ok && d.Before(end) {
+		end = d
+	}
+	plan := l.timer.Plan()
+	hedge := start.Add(plan[0])
 	attempts := 0
 	mirrored := false
 	for {
 		at := end
-		if r.Kind == commit && !tcp && attempts < repairBudget && hedge.Before(end) {
+		if r.Kind == commit && !tcp && attempts < repairBudget && hedge.Add(l.timer.RTT()).Before(end) {
 			at = hedge
 		}
-		ctx, cancel := context.WithDeadline(context.Background(), at)
+		ctx, cancel := context.WithDeadline(parent, at)
 		ack, err := readReceipt(l, ctx, tcp)
 		cancel()
 		if errors.Is(err, context.DeadlineExceeded) && at.Before(end) {
+			if parent.Err() != nil {
+				return record{}, mirrored, parent.Err()
+			}
+			if !time.Now().Add(l.timer.RTT()).Before(end) {
+				attempts = repairBudget
+				continue
+			}
 			mirrored = true
 			attempts++
-			hedge = time.Now().Add(delay)
+			if attempts < repairBudget {
+				hedge = time.Now().Add(plan[attempts])
+			}
 			if e := l.send(record{mirror, r.Seq, r.Body}, true); e != nil {
 				return record{}, true, e
 			}
@@ -91,7 +110,7 @@ func exchange(l *link, r record, tcp bool, limit time.Duration) (record, bool, e
 			return record{}, mirrored, malformed
 		}
 		if !mirrored {
-			l.rtt = time.Since(start)
+			l.timer.Observe(time.Since(start))
 		}
 		return ack, mirrored, nil
 	}

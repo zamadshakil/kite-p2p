@@ -1,4 +1,4 @@
-package main
+package kite
 
 import (
 	"golang.org/x/sys/windows"

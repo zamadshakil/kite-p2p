@@ -1,4 +1,7 @@
 /target/
+/native/target/
+*.kite-offer
+*.kite-answer
 *.exe
 *.exe~
 *.pdb

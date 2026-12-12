@@ -1,4 +1,4 @@
-package main
+package kite
 
 import (
 	"encoding/json"

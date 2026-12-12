@@ -38,7 +38,7 @@ Copy-Item target/wasm32-unknown-unknown/release/kite_state.wasm lab/kite_state.w
 go mod verify
 go vet ./...
 go test ./...
-go build -trimpath -buildvcs=false -o kite.exe .
+go build -trimpath -buildvcs=false -o kite.exe ./cmd/kite
 .\kite.exe demo
 ```
 

@@ -1,6 +1,6 @@
 // Kite is an experimental one-writer replicated point. No system VPN,
 // secret store, discovery server, raw sockets, or external service required.
-package main
+package kite
 
 import (
 	"bufio"
@@ -15,15 +15,10 @@ import (
 	"time"
 )
 
-const usage = "kite demo | bench NEW_DIRECTORY | sweep NEW_DIRECTORY | identity PREFIX | listen/send -id PREFIX -peer PEER.crt -pin CERT_SHA256 -addr IP:PORT [-tcp]"
+const usage = "kite demo | bench NEW_DIRECTORY | sweep NEW_DIRECTORY | identity PREFIX | listen/send/measure -id PREFIX -peer PEER.crt -pin CERT_SHA256 -addr IP:PORT [-tcp]"
 
-func main() {
-	if e := run(os.Args[1:]); e != nil {
-		fmt.Fprintln(os.Stderr, e)
-		os.Exit(1)
-	}
-}
-func run(args []string) error {
+// Run executes a Kite lab command. Applications should use the peer API.
+func Run(args []string) error {
 	if len(args) == 0 || args[0] == "demo" {
 		return demo()
 	}
@@ -40,7 +35,7 @@ func run(args []string) error {
 		if len(args) == 2 {
 			return benchmark(args[1])
 		}
-	case "listen", "send":
+	case "listen", "send", "measure":
 		return peerCLI(args)
 	case "help", "--help", "-h":
 		fmt.Println(usage)
@@ -96,6 +91,9 @@ func peerCLI(args []string) error {
 		return e
 	}
 	defer l.close()
+	if args[0] == "measure" {
+		return measurePeer(l, *tcp, os.Stdout)
+	}
 	fmt.Println("Authenticated", reportTLS(l))
 	fmt.Println("Enter one full snapshot per line. Begin a preview with ~. A normal line commits. Type /quit to leave.")
 	lines := bufio.NewScanner(os.Stdin)

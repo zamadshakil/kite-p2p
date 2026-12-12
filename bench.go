@@ -1,4 +1,4 @@
-package main
+package kite
 
 // This benchmark has no target option. It runs two local endpoints, one
 // outstanding RTT sample at a time, or one short sequence of pointer moves.
@@ -19,6 +19,7 @@ const (
 	edStream  = "QUIC classical"
 	wire      = "WG UDP"
 	kite      = "Kite"
+	legacy    = "Kite 0.1"
 	plain     = "Kite base"
 	matchQUIC = "QUIC matched"
 	matchWG   = "WG matched"
@@ -158,14 +159,14 @@ func runLatency(r *runner, mode string, run, size int, kind byte, out *table) er
 func disruption(r *runner, mode string, run int, lag time.Duration, repeat bool, off time.Duration, trace *raceRow, out *table) error {
 	label := mode
 	switch mode {
-	case plain:
+	case plain, legacy:
 		mode = kite
 	case matchQUIC:
 		mode = datagram
 	case matchWG:
 		mode = wire
 	}
-	adaptive := label == kite || label == matchQUIC || label == matchWG
+	adaptive := label == kite || label == legacy || label == matchQUIC || label == matchWG
 	f, e := r.pair(mode)
 	if e != nil {
 		return e
@@ -236,6 +237,8 @@ func disruption(r *runner, mode string, run int, lag time.Duration, repeat bool,
 		return e
 	}
 	<-events
+	f.a.timer.Observe(time.Duration(rtt))
+	receipts := make(chan arrival, 18)
 	time.Sleep(24 * time.Millisecond)
 	go func() {
 		for {
@@ -247,6 +250,12 @@ func disruption(r *runner, mode string, run int, lag time.Duration, repeat bool,
 			if e != nil || a.Kind&reply == 0 {
 				errs <- malformed
 				return
+			}
+			if a.Seq >= 2 && a.Seq <= 19 {
+				select {
+				case receipts <- arrival{a.Seq, time.Now()}:
+				default:
+				}
 			}
 			if a.Seq == 20 {
 				select {
@@ -291,24 +300,36 @@ func disruption(r *runner, mode string, run int, lag time.Duration, repeat bool,
 		}
 		shown++
 	}
+	for len(receipts) > 0 {
+		a := <-receipts
+		f.a.timer.Observe(a.at.Sub(sent[a.seq]))
+	}
+	plan := f.a.timer.Plan()
+	reserve := f.a.timer.RTT()
+	if label == legacy {
+		d := repairAfter(time.Duration(rtt))
+		plan = [repairBudget]time.Duration{d, d, d}
+		reserve = 0
+	}
 	t1 := time.Now()
 	f.ab.blackOut(off)
 	if e = f.a.send(record{commit, 20, body}, fastLane(mode, commit)); e != nil {
 		return e
 	}
-	delay := repairAfter(time.Duration(rtt))
+	delay := plan[0]
 	extra := 0
 	if adaptive {
 	retry:
 		for extra < repairBudget {
-			if time.Since(t1)+delay >= 450*time.Millisecond {
+			interval := plan[extra]
+			if time.Since(t1)+interval+reserve >= 450*time.Millisecond {
 				break
 			}
 			select {
 			case <-applied:
 				break retry
-			case <-time.After(delay):
-				if time.Since(t1) < 450*time.Millisecond {
+			case <-time.After(interval):
+				if time.Since(t1)+reserve < 450*time.Millisecond {
 					k := byte(commit)
 					if mode == kite {
 						k = mirror

@@ -1,4 +1,4 @@
-package main
+package kite
 
 import (
 	"context"
@@ -12,6 +12,7 @@ import (
 	"time"
 
 	quic "github.com/quic-go/quic-go"
+	"github.com/zamadshakil/kite-p2p/recovery"
 )
 
 // A link is a single-writer, single-object connection. Both directions can
@@ -28,7 +29,7 @@ type link struct {
 	tx      func([]byte, bool) error
 	closeFn func()
 	secure  tls.ConnectionState
-	rtt     time.Duration // single writer, last unrepaired receipt
+	timer   recovery.Timer
 }
 
 func newLink() *link   { return &link{in: make(chan packet, 64), stop: make(chan struct{})} }
