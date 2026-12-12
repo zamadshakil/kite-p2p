@@ -43,36 +43,8 @@ jobs:
           python lab/hosts/peers.py /tmp/kite /tmp/mixed.csv native/target/debug/kite-native
           python lab/hosts/invitations.py /tmp/kite native/target/debug/kite-native
           KITE_NATIVE="$PWD/native/target/debug/kite-native" go test -race -timeout 180s -count=1 ./...
-          go test -run '^
-      - name: Recompute archived measurements
-        run: |
-          python lab/analyze.py
-          python lab/sweep.py
-          python lab/study.py
-          git diff --exit-code --ignore-space-at-eol -- results
- -fuzz '^FuzzDecode
-      - name: Recompute archived measurements
-        run: |
-          python lab/analyze.py
-          python lab/sweep.py
-          python lab/study.py
-          git diff --exit-code --ignore-space-at-eol -- results
- -fuzztime=10s .
-          go test -run '^
-      - name: Recompute archived measurements
-        run: |
-          python lab/analyze.py
-          python lab/sweep.py
-          python lab/study.py
-          git diff --exit-code --ignore-space-at-eol -- results
- -fuzz '^FuzzReadFrame
-      - name: Recompute archived measurements
-        run: |
-          python lab/analyze.py
-          python lab/sweep.py
-          python lab/study.py
-          git diff --exit-code --ignore-space-at-eol -- results
- -fuzztime=10s .
+          go test -run '^$' -fuzz '^FuzzDecode$' -fuzztime=10s .
+          go test -run '^$' -fuzz '^FuzzReadFrame$' -fuzztime=10s .
       - name: Recompute archived measurements
         run: |
           python lab/analyze.py
