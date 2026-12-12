@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "Cite the release and identify the experiment and dataset used."
+title: "Kite: Peer state delivery over QUIC"
+type: software
+authors:
+  - name: "Kite contributors"
+version: "0.1.0"
+date-released: 2026-12-12
+license: MIT
+repository-code: "https://github.com/zamadshakil/kite-p2p"
+keywords:
+  - QUIC
+  - state replication
+  - post-quantum cryptography
+  - networking

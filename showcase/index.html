@@ -1,56 +1,951 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kite | What survives a lost connection?</title>
-<style>
-@font-face{font-family:Manrope;src:url(../lab/fonts/manrope.woff2) format("woff2");font-weight:400 800}
-:root{--ink:#142139;--blue:#2944d2;--red:#bd421e;--rule:#cbd4e4;--dim:#49607e}
-*{box-sizing:border-box}body{background:#10192c;margin:0;color:var(--ink);font:500 26px/1.39 Manrope,Arial,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-#slides{width:1440px;height:810px;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--scale,1))}
-section{background:#fff;height:810px;width:1440px;position:relative;padding:62px 87px 60px;overflow:hidden;display:none}
-section.active{display:block}.nav{display:flex;align-items:center;justify-content:space-between;color:var(--dim);font-size:19px;font-weight:650;letter-spacing:0}
-.brand{display:flex;align-items:center;gap:12px;font-weight:790;font-size:27px;letter-spacing:-.065em;color:var(--ink)}
-h1,h2,p{margin:0}h1{font-size:107px;line-height:1.04;font-weight:775;letter-spacing:-.072em}
-h2{font-size:58px;line-height:1.14;font-weight:755;letter-spacing:-.055em;margin-top:40px}
-p{font-size:29px;color:var(--dim);line-height:1.48}strong{color:var(--blue)}.sub{margin-top:23px;max-width:1100px;font-size:28px}
-footer{position:absolute;bottom:39px;left:87px;right:87px;border-top:1px solid var(--rule);padding-top:15px;display:flex;justify-content:space-between;align-items:center;color:var(--dim);font-size:17px;letter-spacing:0}
-footer a{color:inherit;text-decoration:none}aside{display:none}body.notes .active aside{display:block;position:absolute;bottom:35px;left:65px;right:65px;padding:24px 30px;background:#142139;color:white;font-size:24px;z-index:5;border:1px solid #91acf9}
-.hero{margin-top:98px}.hero p{margin-top:34px;max-width:970px;font-size:32px}
-.split{display:grid;grid-template-columns:1fr 1fr;gap:70px;margin-top:65px}.split h3{font-size:42px;line-height:1.13;letter-spacing:-.04em;margin:20px 0}
-.detail{border-top:2px solid var(--ink);padding-top:4px}.big{font-size:142px;font-weight:760;letter-spacing:-.084em;line-height:1.07;margin-top:61px;color:var(--blue)}
-.big small{font-size:70px}.big+p{max-width:1090px;font-size:32px;margin-top:21px}
-.rows{margin-top:55px}.row{display:grid;grid-template-columns:340px 1fr;align-items:baseline;border-top:1px solid var(--rule);padding:22px 2px;gap:27px}
-.row b{letter-spacing:-.04em;font-size:29px}.row span{line-height:1.43;color:var(--dim)}
-.chart{margin:51px 0 24px}.barline{display:grid;grid-template-columns:300px 1fr 158px;align-items:center;column-gap:25px;margin-bottom:20px;font-size:25px}
-.barline i{display:block;height:32px;background:#8798b0}.barline.main i{background:var(--blue)}.barline.main{color:var(--blue);font-weight:760}.barline.warm i{background:var(--red)}
-.barline b{text-align:right;font-weight:710}.data{margin-top:46px;width:100%;border-collapse:collapse}
-td,th{border-bottom:1px solid var(--rule);padding:17px 19px;text-align:right;font-size:26px}th{font-size:21px;color:var(--dim);font-weight:630}td:first-child,th:first-child{text-align:left;padding-left:0}.focus{color:var(--blue);font-weight:750}
-.shot{display:grid;grid-template-columns:400px 1fr;gap:42px;align-items:center;margin-top:20px}
-.shot img{display:block;width:100%;max-height:471px;object-fit:contain;border:1px solid var(--rule)}.shot p{font-size:25px;margin-bottom:20px}.shot a{font-size:23px;color:var(--blue);font-weight:720}
-.dark{--ink:#fff;--blue:#a8bcff;--dim:#d7e0ff;--rule:#5c71dd;background:#2035b8;color:#fff}.dark .brand svg path{fill:#fff}.dark .brand svg path:last-child{fill:#9fb2fe}
-button{font:inherit;cursor:pointer}#keys{position:fixed;right:12px;bottom:7px;display:flex;gap:3px;align-items:center;opacity:0;transition:opacity .18s}#keys:hover,#keys:focus-within,body.awake #keys{opacity:1}#keys button{border:0;color:white;background:#111d34;font:600 14px Manrope;min-height:36px;padding:0 15px}
-@media screen{body{overflow:hidden}}@page{size:1440px 810px;margin:0}@media print{*{print-color-adjust:exact;-webkit-print-color-adjust:exact}#slides{position:static;transform:none;height:auto}section{display:block;break-after:page}section:last-child{break-after:auto}aside,#keys{display:none!important}}
-</style></head><body><div id="slides">
-<section class="dark active"><div class="nav"><span class="brand"><svg viewBox="0 0 40 40" width="35" height="35" aria-hidden="true"><path fill="#344be6" d="M1 21 19 3h17L18 21zM1 23h17l15 15H16z"/><path fill="#94aaff" d="M21 21 38 4v17L30 29Z"/></svg>Kite</span><span>Peer-to-peer systems</span></div><div class="hero"><h1>Which update<br>has to get through?</h1><p>Kite tests how two peers can share a moving point and agree on where it landed.</p></div><footer><a href="https://github.com/zamadshakil/kite-p2p/blob/main/README.md">Experimental protocol 02    /    12 December 2026</a><span>01 / 13</span></footer><aside>Speaker 1. Ask the audience to imagine sharing a whiteboard on a poor connection. Move a pointer. Ask which messages can vanish. Our answer changes when the hand releases.</aside></section>
-<section class=""><div class="nav"><span class="brand"><svg viewBox="0 0 40 40" width="35" height="35" aria-hidden="true"><path fill="#344be6" d="M1 21 19 3h17L18 21zM1 23h17l15 15H16z"/><path fill="#94aaff" d="M21 21 38 4v17L30 29Z"/></svg>Kite</span><span>The problem</span></div><h2>A drag has two different jobs</h2><div class="shot"><div><p><strong>During the drag</strong></p><p>Show the latest position. An old move can be discarded.</p><p><strong>On release</strong></p><p>Save that exact position and tell the sender it arrived.</p></div><img src="live.png" alt="A real receiver displays the new cursor while retaining its previous position as a dashed ring."></div><footer><a href="https://github.com/zamadshakil/kite-p2p/blob/main/showcase/live.png">Captured from the live peer link. Both endpoints ran locally.</a><span>02 / 13</span></footer><aside>Speaker 1. The dashed ring is the saved value. If the final release disappears there may never be a newer message to correct it. Confirming means memory only.</aside></section>
-<section class=""><div class="nav"><span class="brand"><svg viewBox="0 0 40 40" width="35" height="35" aria-hidden="true"><path fill="#344be6" d="M1 21 19 3h17L18 21zM1 23h17l15 15H16z"/><path fill="#94aaff" d="M21 21 38 4v17L30 29Z"/></svg>Kite</span><span>Prior art</span></div><h2>Existing transports already do much of this</h2><div class="rows"><div class="row"><b>QUIC</b><span>Streams retry lost data. DATAGRAM gives an application a way to skip obsolete work.</span></div><div class="row"><b>WebRTC and games</b><span>Data channels and game networking libraries already mix reliable and unreliable delivery.</span></div><div class="row"><b>Kite’s question</b><span>Can a small, explicit receiver rule keep movement fresh and still recover a missing release?</span></div></div><footer><a href="https://github.com/zamadshakil/kite-p2p/blob/main/docs/projects.md">RFC 9000, RFC 9221, RFC 8831 and Valve GameNetworkingSockets. See the project review.</a><span>03 / 13</span></footer><aside>Speaker 1. We use these ideas. We do not claim to have invented mixed reliability. The measurement compares policies under the same workload.</aside></section>
-<section class=""><div class="nav"><span class="brand"><svg viewBox="0 0 40 40" width="35" height="35" aria-hidden="true"><path fill="#344be6" d="M1 21 19 3h17L18 21zM1 23h17l15 15H16z"/><path fill="#94aaff" d="M21 21 38 4v17L30 29Z"/></svg>Kite</span><span>State machine</span></div><h2>A late commit must not rewind the cursor</h2><table class="data"><tr><th>Arrival order</th><th>Display</th><th>Saved</th><th>Action</th></tr><tr class="focus"><td>Preview 9</td><td>9</td><td>—</td><td>Show 9</td></tr><tr class=""><td>Commit 8</td><td>9</td><td>8</td><td>Save 8</td></tr><tr class=""><td>Old preview 7</td><td>9</td><td>8</td><td>Ignore</td></tr><tr class=""><td>Commit 10</td><td>10</td><td>10</td><td>Save and show 10</td></tr></table><p class="sub">The receiver keeps two revision numbers. Each can only increase.</p><footer><a href="https://github.com/zamadshakil/kite-p2p/blob/main/examples/state.rs">Illustrative delivery order. Run cargo run --example state to check the first two events.</a><span>04 / 13</span></footer><aside>Speaker 2. Revision 8 was sent before 9. The datagram overtook the stream. Keeping only one number either loses the commit or moves the pointer backwards.</aside></section>
-<section class=""><div class="nav"><span class="brand"><svg viewBox="0 0 40 40" width="35" height="35" aria-hidden="true"><path fill="#344be6" d="M1 21 19 3h17L18 21zM1 23h17l15 15H16z"/><path fill="#94aaff" d="M21 21 38 4v17L30 29Z"/></svg>Kite</span><span>Delivery policy</span></div><h2>Give a late release another chance</h2><div class="rows"><div class="row"><b>1   Send once</b><span>The final snapshot travels on the reliable QUIC stream.</span></div><div class="row"><b>2   Wait for a receipt</b><span>If it is late, send the same revision as a datagram. Allow at most three copies, spaced by 1.25 times the round trip with a 16 ms floor.</span></div><div class="row"><b>3   Apply once</b><span>A matching copy can trigger another receipt. It cannot install the same revision twice. The stream stays active.</span></div></div><footer><a href="https://github.com/zamadshakil/kite-p2p/blob/main/repair.go">Timer interval is max(16 ms, 1.25 × measured RTT). With no prior sample use 100 ms.</a><span>05 / 13</span></footer><aside>Speaker 2. A shorter delay costs more traffic. We stop on a receipt. The datagram controls get the same budget. The first authenticated copy to arrive can install the state.</aside></section>
-<section class=""><div class="nav"><span class="brand"><svg viewBox="0 0 40 40" width="35" height="35" aria-hidden="true"><path fill="#344be6" d="M1 21 19 3h17L18 21zM1 23h17l15 15H16z"/><path fill="#94aaff" d="M21 21 38 4v17L30 29Z"/></svg>Kite</span><span>Security</span></div><h2>Both peers check who is on the other end</h2><div class="rows"><div class="row"><b>Identity</b><span>Each peer checks the exact certificate fingerprint verified through a trusted channel.</span></div><div class="row"><b>Key agreement</b><span>TLS 1.3 combines X25519 and ML-KEM-768. Both peers authenticate with ML-DSA-44.</span></div><div class="row"><b>Limits</b><span>The network can see addresses and timing. A compromised endpoint can lie. No early application data is accepted.</span></div></div><footer><a href="https://github.com/zamadshakil/kite-p2p/blob/main/docs/security.md">RFC 10024, FIPS 203 and 204, RFC 9881. ML-DSA for TLS remains a draft at review.</a><span>06 / 13</span></footer><aside>Speaker 2. A public key does not identify a person by itself. Pin verification is the trust ceremony. The key exchange is hybrid. The signature scheme is a single algorithm.</aside></section>
-<section class=""><div class="nav"><span class="brand"><svg viewBox="0 0 40 40" width="35" height="35" aria-hidden="true"><path fill="#344be6" d="M1 21 19 3h17L18 21zM1 23h17l15 15H16z"/><path fill="#94aaff" d="M21 21 38 4v17L30 29Z"/></svg>Kite</span><span>Experiment</span></div><h2>One workload tests nine delivery policies</h2><div class="shot"><div><p><strong>18 moves. One release.</strong></p><p>Cut outgoing packets as motion starts. Cut them again on release.</p><p>Change the gap. Replay a measured round. Watch what reaches the receiver.</p><a href="replay.html">Open recorded replay ↗</a></div><img src="dashboard.png" alt="Kite dashboard showing arrivals from a three-round comparison"></div><footer><a href="https://github.com/zamadshakil/kite-p2p/blob/main/showcase/demo.md">The dashboard runs three rounds of concurrent pairs. The following results come from separate 12-round batches.</a><span>07 / 13</span></footer><aside>Speaker 3. Switch to the running app. Show the 24 ms cut on a single stream. Pause replay near 45 ms. Switch to Final position, then try WireGuard matched at 110 ms. Use the offline replay only if needed.</aside></section>
-<section class=""><div class="nav"><span class="brand"><svg viewBox="0 0 40 40" width="35" height="35" aria-hidden="true"><path fill="#344be6" d="M1 21 19 3h17L18 21zM1 23h17l15 15H16z"/><path fill="#94aaff" d="M21 21 38 4v17L30 29Z"/></svg>Kite</span><span>Freshness</span></div><h2>Fresh movement returned sooner with Kite</h2><div class="chart"><div class="barline main"><span>Kite</span><i style="width:53.73285714285714%"></i><b>37.6 ms</b></div><div class="barline warm"><span>One QUIC stream</span><i style="width:85.32%"></i><b>59.7 ms</b></div><div class="barline "><span>QUIC matched</span><i style="width:54.59214285714286%"></i><b>38.2 ms</b></div><div class="barline "><span>WireGuard matched</span><i style="width:54.74785714285715%"></i><b>38.3 ms</b></div></div><p class="sub">The stream delivered old positions first. The two matched datagram paths were close to Kite.</p><footer><a href="https://github.com/zamadshakil/kite-p2p/blob/main/results/baseline/summary.json">Median time from cut start to first post-cut move. 24 ms cut, 10 ms each way, 12 trials per path.</a><span>08 / 13</span></footer><aside>Speaker 3. The first fresh move must have been generated after the cut. The stream showed all 18 positions. Kite typically showed 13. Ask which behavior the application wants.</aside></section>
-<section class=""><div class="nav"><span class="brand"><svg viewBox="0 0 40 40" width="35" height="35" aria-hidden="true"><path fill="#344be6" d="M1 21 19 3h17L18 21zM1 23h17l15 15H16z"/><path fill="#94aaff" d="M21 21 38 4v17L30 29Z"/></svg>Kite</span><span>Final delivery</span></div><h2>The copy policy cut the wait for release</h2><div class="chart"><div class="barline main"><span>Kite</span><i style="width:38.1785%"></i><b>38.2 ms</b></div><div class="barline warm"><span>Kite without copies</span><i style="width:90.4595%"></i><b>90.5 ms</b></div><div class="barline "><span>One QUIC stream</span><i style="width:78.6805%"></i><b>78.7 ms</b></div><div class="barline "><span>QUIC matched</span><i style="width:38.3625%"></i><b>38.4 ms</b></div><div class="barline "><span>WireGuard matched</span><i style="width:39.269%"></i><b>39.3 ms</b></div></div><p class="sub">Every path shown saved 12 of 12 releases. The matched controls also benefited from retries.</p><footer><a href="https://github.com/zamadshakil/kite-p2p/blob/main/results/baseline/interruption.csv">Median time from release to installation. 24 ms cut, 10 ms each way. Equal application copy budget for matched paths.</a><span>09 / 13</span></footer><aside>Speaker 4. Distinguish installation from round-trip confirmation. These figures use the same run and rounded medians. All times start at release. This is an application policy result.</aside></section>
-<section class=""><div class="nav"><span class="brand"><svg viewBox="0 0 40 40" width="35" height="35" aria-hidden="true"><path fill="#344be6" d="M1 21 19 3h17L18 21zM1 23h17l15 15H16z"/><path fill="#94aaff" d="M21 21 38 4v17L30 29Z"/></svg>Kite</span><span>Sensitivity</span></div><h2>A longer cut changes the result</h2><table class="data"><tr><th>Path</th><th>24 ms cut</th><th>75 ms cut</th><th>110 ms cut</th></tr><tr class="focus"><td>Kite</td><td>38.5 ms</td><td>93.1 ms</td><td>163.1 ms</td></tr><tr class=""><td>One QUIC stream</td><td>79.8 ms</td><td>90.9 ms</td><td>238.2 ms</td></tr><tr class=""><td>QUIC matched</td><td>38.4 ms</td><td>92.6 ms</td><td>0 of 12 saved</td></tr><tr class=""><td>WireGuard matched</td><td>38.7 ms</td><td>93.9 ms</td><td>0 of 12 saved</td></tr></table><p class="sub">The stream won at 75 ms. At 110 ms, both datagram-only paths ran out of attempts.</p><footer><a href="https://github.com/zamadshakil/kite-p2p/blob/main/results/duration/breakdown.csv">Separate sweep. Each time is the median for 12 of 12 saved positions. 10 ms delay each way. 450 ms deadline.</a><span>10 / 13</span></footer><aside>Speaker 4. This is a separate run. Timer-based redundancy is not free. At 75 and 110 ms Kite sent 36 additional datagrams over 12 trials for each condition.</aside></section>
-<section class=""><div class="nav"><span class="brand"><svg viewBox="0 0 40 40" width="35" height="35" aria-hidden="true"><path fill="#344be6" d="M1 21 19 3h17L18 21zM1 23h17l15 15H16z"/><path fill="#94aaff" d="M21 21 38 4v17L30 29Z"/></svg>Kite</span><span>Cost</span></div><h2>Kite pays more to establish a session</h2><table class="data"><tr><th>64-byte exchange</th><th>Cold median</th><th>UDP payload</th><th>Warm median</th></tr><tr class="focus"><td>Kite commit</td><td>8.38 ms</td><td>19,168 B</td><td>241 µs</td></tr><tr class=""><td>QUIC stream</td><td>7.70 ms</td><td>19,185 B</td><td>231 µs</td></tr><tr class=""><td>Classical QUIC</td><td>3.34 ms</td><td>4,127 B</td><td>229 µs</td></tr><tr class=""><td>WireGuard UDP</td><td>3.27 ms</td><td>448 B</td><td>249 µs</td></tr></table><p class="sub">WireGuard opened faster. The cold measurement includes setup through the first application receipt.</p><footer><a href="https://github.com/zamadshakil/kite-p2p/blob/main/docs/benchmarks.md">Loopback. 12 cold and 960 warm observations per row. Rounded bytes include both directions. Different authentication profiles.</a><span>11 / 13</span></footer><aside>Speaker 4. Larger key shares, certificates and signatures travel over multiple packets. This comparison changes more than one primitive. It is not a measurement of ML-KEM alone.</aside></section>
-<section class=""><div class="nav"><span class="brand"><svg viewBox="0 0 40 40" width="35" height="35" aria-hidden="true"><path fill="#344be6" d="M1 21 19 3h17L18 21zM1 23h17l15 15H16z"/><path fill="#94aaff" d="M21 21 38 4v17L30 29Z"/></svg>Kite</span><span>Adoption</span></div><h2>A second writer can implement the draft</h2><div class="rows"><div class="row"><b>Today</b><span>A native Rust crate, six frame types and public test vectors. A separate Go writer passed the TCP exchange test.</span></div><div class="row"><b>Next test</b><span>Build a QUIC peer with a different TLS provider. Test on two machines, competing traffic and real wireless links.</span></div><div class="row"><b>Before adoption</b><span>Review congestion costs, key rotation and reachability. Publish interoperability findings before seeking IETF review.</span></div></div><footer><a href="https://github.com/zamadshakil/kite-p2p/blob/main/docs/implement.md">The test shares a TLS provider. No independent QUIC implementation or IETF submission is claimed.</a><span>12 / 13</span></footer><aside>Speaker 4. The receiver already accepts a separately written standard-library client on TCP. Future deployments need consented routing and measured performance on real paths.</aside></section>
-<section class="dark "><div class="nav"><span class="brand"><svg viewBox="0 0 40 40" width="35" height="35" aria-hidden="true"><path fill="#344be6" d="M1 21 19 3h17L18 21zM1 23h17l15 15H16z"/><path fill="#94aaff" d="M21 21 38 4v17L30 29Z"/></svg>Kite</span><span>Conclusion</span></div><div class="hero"><h1>Let old moves go.<br>Confirm the release.</h1><p>The experiment is open. Change the interruption, inspect the receipts and decide whether the extra copies earn their cost.</p></div><footer><a href="https://github.com/zamadshakil/kite-p2p/blob/main/README.md">github.com/zamadshakil/kite-p2p</a><span>13 / 13</span></footer><aside>Invite the panel to select a gap or compare with the base policy. Keep the limitations visible. A receipt confirms application memory and never proves permanent storage.</aside></section></div>
-<div id="keys"><button onclick="go(idx-1)">←</button><button onclick="notes()">Notes (N)</button><button onclick="full()">Full screen (F)</button><button onclick="go(idx+1)">→</button></div>
-<script>
-const all=[...document.querySelectorAll("section")];let idx=0,timer;
-function resize(){document.body.style.setProperty('--scale',Math.min(innerWidth/1440,innerHeight/810))}
-function go(i){idx=Math.max(0,Math.min(all.length-1,i));all.forEach((s,n)=>s.classList.toggle('active',n===idx));history.replaceState(null,'','#'+(idx+1))}
-function notes(){document.body.classList.toggle('notes')}
-function full(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen()}
-onresize=resize;onkeydown=e=>{if(e.target.tagName==='BUTTON'&&e.key===' ')return;switch(e.key.toLowerCase()){
-case 'arrowright':case 'pagedown':case ' ':go(idx+1);break;case 'arrowleft':case 'pageup':go(idx-1);break;case 'home':go(0);break;case 'end':go(all.length-1);break;case 'n':notes();break;case 'f':full();break}};
-onpointermove=()=>{clearTimeout(timer);document.body.classList.add('awake');timer=setTimeout(()=>document.body.classList.remove('awake'),2200)};
-let start;ontouchstart=e=>start=e.touches[0].clientX;ontouchend=e=>{const d=e.changedTouches[0].clientX-start;if(Math.abs(d)>50)go(idx+Math.sign(-d))};
-resize();go(Number(location.hash.slice(1)) -1||0);
-</script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Kite | What survives a lost connection?</title>
+    <style>
+      @font-face {
+        font-family: Manrope;
+        src: url(../lab/fonts/manrope.woff2) format("woff2");
+        font-weight: 400 800;
+      }
+      :root {
+        --ink: #142139;
+        --blue: #2944d2;
+        --red: #bd421e;
+        --rule: #cbd4e4;
+        --dim: #49607e;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        background: #10192c;
+        margin: 0;
+        color: var(--ink);
+        font:
+          500 26px/1.39 Manrope,
+          Arial,
+          sans-serif;
+        letter-spacing: -0.02em;
+        font-variant-numeric: tabular-nums;
+      }
+      #slides {
+        width: 1440px;
+        height: 810px;
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%) scale(var(--scale, 1));
+      }
+      section {
+        background: #fff;
+        height: 810px;
+        width: 1440px;
+        position: relative;
+        padding: 62px 87px 60px;
+        overflow: hidden;
+        display: none;
+      }
+      section.active {
+        display: block;
+      }
+      .nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        color: var(--dim);
+        font-size: 19px;
+        font-weight: 650;
+        letter-spacing: 0;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-weight: 790;
+        font-size: 27px;
+        letter-spacing: -0.065em;
+        color: var(--ink);
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: 107px;
+        line-height: 1.04;
+        font-weight: 775;
+        letter-spacing: -0.072em;
+      }
+      h2 {
+        font-size: 58px;
+        line-height: 1.14;
+        font-weight: 755;
+        letter-spacing: -0.055em;
+        margin-top: 40px;
+      }
+      p {
+        font-size: 29px;
+        color: var(--dim);
+        line-height: 1.48;
+      }
+      strong {
+        color: var(--blue);
+      }
+      .sub {
+        margin-top: 23px;
+        max-width: 1100px;
+        font-size: 28px;
+      }
+      footer {
+        position: absolute;
+        bottom: 39px;
+        left: 87px;
+        right: 87px;
+        border-top: 1px solid var(--rule);
+        padding-top: 15px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: var(--dim);
+        font-size: 17px;
+        letter-spacing: 0;
+      }
+      footer a {
+        color: inherit;
+        text-decoration: none;
+      }
+      aside {
+        display: none;
+      }
+      body.notes .active aside {
+        display: block;
+        position: absolute;
+        bottom: 35px;
+        left: 65px;
+        right: 65px;
+        padding: 24px 30px;
+        background: #142139;
+        color: white;
+        font-size: 24px;
+        z-index: 5;
+        border: 1px solid #91acf9;
+      }
+      .hero {
+        margin-top: 98px;
+      }
+      .hero p {
+        margin-top: 34px;
+        max-width: 970px;
+        font-size: 32px;
+      }
+      .split {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 70px;
+        margin-top: 65px;
+      }
+      .split h3 {
+        font-size: 42px;
+        line-height: 1.13;
+        letter-spacing: -0.04em;
+        margin: 20px 0;
+      }
+      .detail {
+        border-top: 2px solid var(--ink);
+        padding-top: 4px;
+      }
+      .big {
+        font-size: 142px;
+        font-weight: 760;
+        letter-spacing: -0.084em;
+        line-height: 1.07;
+        margin-top: 61px;
+        color: var(--blue);
+      }
+      .big small {
+        font-size: 70px;
+      }
+      .big + p {
+        max-width: 1090px;
+        font-size: 32px;
+        margin-top: 21px;
+      }
+      .rows {
+        margin-top: 55px;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 340px 1fr;
+        align-items: baseline;
+        border-top: 1px solid var(--rule);
+        padding: 22px 2px;
+        gap: 27px;
+      }
+      .row b {
+        letter-spacing: -0.04em;
+        font-size: 29px;
+      }
+      .row span {
+        line-height: 1.43;
+        color: var(--dim);
+      }
+      .chart {
+        margin: 51px 0 24px;
+      }
+      .barline {
+        display: grid;
+        grid-template-columns: 300px 1fr 158px;
+        align-items: center;
+        column-gap: 25px;
+        margin-bottom: 20px;
+        font-size: 25px;
+      }
+      .barline i {
+        display: block;
+        height: 32px;
+        background: #8798b0;
+      }
+      .barline.main i {
+        background: var(--blue);
+      }
+      .barline.main {
+        color: var(--blue);
+        font-weight: 760;
+      }
+      .barline.warm i {
+        background: var(--red);
+      }
+      .barline b {
+        text-align: right;
+        font-weight: 710;
+      }
+      .data {
+        margin-top: 46px;
+        width: 100%;
+        border-collapse: collapse;
+      }
+      td,
+      th {
+        border-bottom: 1px solid var(--rule);
+        padding: 17px 19px;
+        text-align: right;
+        font-size: 26px;
+      }
+      th {
+        font-size: 21px;
+        color: var(--dim);
+        font-weight: 630;
+      }
+      td:first-child,
+      th:first-child {
+        text-align: left;
+        padding-left: 0;
+      }
+      .focus {
+        color: var(--blue);
+        font-weight: 750;
+      }
+      .shot {
+        display: grid;
+        grid-template-columns: 400px 1fr;
+        gap: 42px;
+        align-items: center;
+        margin-top: 20px;
+      }
+      .shot img {
+        display: block;
+        width: 100%;
+        max-height: 471px;
+        object-fit: contain;
+        border: 1px solid var(--rule);
+      }
+      .shot p {
+        font-size: 25px;
+        margin-bottom: 20px;
+      }
+      .shot a {
+        font-size: 23px;
+        color: var(--blue);
+        font-weight: 720;
+      }
+      .dark {
+        --ink: #fff;
+        --blue: #a8bcff;
+        --dim: #d7e0ff;
+        --rule: #5c71dd;
+        background: #2035b8;
+        color: #fff;
+      }
+      .dark .brand svg path {
+        fill: #fff;
+      }
+      .dark .brand svg path:last-child {
+        fill: #9fb2fe;
+      }
+      button {
+        font: inherit;
+        cursor: pointer;
+      }
+      #keys {
+        position: fixed;
+        right: 12px;
+        bottom: 7px;
+        display: flex;
+        gap: 3px;
+        align-items: center;
+        opacity: 0;
+        transition: opacity 0.18s;
+      }
+      #keys:hover,
+      #keys:focus-within,
+      body.awake #keys {
+        opacity: 1;
+      }
+      #keys button {
+        border: 0;
+        color: white;
+        background: #111d34;
+        font: 600 14px Manrope;
+        min-height: 36px;
+        padding: 0 15px;
+      }
+      @media screen {
+        body {
+          overflow: hidden;
+        }
+      }
+      @page {
+        size: 1440px 810px;
+        margin: 0;
+      }
+      @media print {
+        * {
+          print-color-adjust: exact;
+          -webkit-print-color-adjust: exact;
+        }
+        #slides {
+          position: static;
+          transform: none;
+          height: auto;
+        }
+        section {
+          display: block;
+          break-after: page;
+        }
+        section:last-child {
+          break-after: auto;
+        }
+        aside,
+        #keys {
+          display: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="slides">
+      <section class="dark active">
+        <div class="nav">
+          <span class="brand"
+            ><svg viewBox="0 0 40 40" width="35" height="35" aria-hidden="true">
+              <path fill="#344be6" d="M1 21 19 3h17L18 21zM1 23h17l15 15H16z" />
+              <path fill="#94aaff" d="M21 21 38 4v17L30 29Z" /></svg
+            >Kite</span
+          ><span>Peer-to-peer systems</span>
+        </div>
+        <div class="hero">
+          <h1>Which update<br />has to get through?</h1>
+          <p>Kite tests how two peers can share a moving point and agree on where it landed.</p>
+        </div>
+        <footer>
+          <a href="https://github.com/zamadshakil/kite-p2p/blob/main/README.md"
+            >Experimental protocol 02 / 12 December 2026</a
+          ><span>01 / 13</span>
+        </footer>
+        <aside>
+          Speaker 1. Ask the audience to imagine sharing a whiteboard on a poor connection. Move a
+          pointer. Ask which messages can vanish. Our answer changes when the hand releases.
+        </aside>
+      </section>
+      <section class="">
+        <div class="nav">
+          <span class="brand"
+            ><svg viewBox="0 0 40 40" width="35" height="35" aria-hidden="true">
+              <path fill="#344be6" d="M1 21 19 3h17L18 21zM1 23h17l15 15H16z" />
+              <path fill="#94aaff" d="M21 21 38 4v17L30 29Z" /></svg
+            >Kite</span
+          ><span>The problem</span>
+        </div>
+        <h2>A drag has two different jobs</h2>
+        <div class="shot">
+          <div>
+            <p><strong>During the drag</strong></p>
+            <p>Show the latest position. An old move can be discarded.</p>
+            <p><strong>On release</strong></p>
+            <p>Save that exact position and tell the sender it arrived.</p>
+          </div>
+          <img
+            src="live.png"
+            alt="A real receiver displays the new cursor while retaining its previous position as a dashed ring."
+          />
+        </div>
+        <footer>
+          <a href="https://github.com/zamadshakil/kite-p2p/blob/main/showcase/live.png"
+            >Captured from the live peer link. Both endpoints ran locally.</a
+          ><span>02 / 13</span>
+        </footer>
+        <aside>
+          Speaker 1. The dashed ring is the saved value. If the final release disappears there may
+          never be a newer message to correct it. Confirming means memory only.
+        </aside>
+      </section>
+      <section class="">
+        <div class="nav">
+          <span class="brand"
+            ><svg viewBox="0 0 40 40" width="35" height="35" aria-hidden="true">
+              <path fill="#344be6" d="M1 21 19 3h17L18 21zM1 23h17l15 15H16z" />
+              <path fill="#94aaff" d="M21 21 38 4v17L30 29Z" /></svg
+            >Kite</span
+          ><span>Prior art</span>
+        </div>
+        <h2>Existing transports already do much of this</h2>
+        <div class="rows">
+          <div class="row">
+            <b>QUIC</b
+            ><span
+              >Streams retry lost data. DATAGRAM gives an application a way to skip obsolete
+              work.</span
+            >
+          </div>
+          <div class="row">
+            <b>WebRTC and games</b
+            ><span
+              >Data channels and game networking libraries already mix reliable and unreliable
+              delivery.</span
+            >
+          </div>
+          <div class="row">
+            <b>Kite’s question</b
+            ><span
+              >Can a small, explicit receiver rule keep movement fresh and still recover a missing
+              release?</span
+            >
+          </div>
+        </div>
+        <footer>
+          <a href="https://github.com/zamadshakil/kite-p2p/blob/main/docs/projects.md"
+            >RFC 9000, RFC 9221, RFC 8831 and Valve GameNetworkingSockets. See the project
+            review.</a
+          ><span>03 / 13</span>
+        </footer>
+        <aside>
+          Speaker 1. We use these ideas. We do not claim to have invented mixed reliability. The
+          measurement compares policies under the same workload.
+        </aside>
+      </section>
+      <section class="">
+        <div class="nav">
+          <span class="brand"
+            ><svg viewBox="0 0 40 40" width="35" height="35" aria-hidden="true">
+              <path fill="#344be6" d="M1 21 19 3h17L18 21zM1 23h17l15 15H16z" />
+              <path fill="#94aaff" d="M21 21 38 4v17L30 29Z" /></svg
+            >Kite</span
+          ><span>State machine</span>
+        </div>
+        <h2>A late commit must not rewind the cursor</h2>
+        <table class="data">
+          <tr>
+            <th>Arrival order</th>
+            <th>Display</th>
+            <th>Saved</th>
+            <th>Action</th>
+          </tr>
+          <tr class="focus">
+            <td>Preview 9</td>
+            <td>9</td>
+            <td>—</td>
+            <td>Show 9</td>
+          </tr>
+          <tr class="">
+            <td>Commit 8</td>
+            <td>9</td>
+            <td>8</td>
+            <td>Save 8</td>
+          </tr>
+          <tr class="">
+            <td>Old preview 7</td>
+            <td>9</td>
+            <td>8</td>
+            <td>Ignore</td>
+          </tr>
+          <tr class="">
+            <td>Commit 10</td>
+            <td>10</td>
+            <td>10</td>
+            <td>Save and show 10</td>
+          </tr>
+        </table>
+        <p class="sub">The receiver keeps two revision numbers. Each can only increase.</p>
+        <footer>
+          <a href="https://github.com/zamadshakil/kite-p2p/blob/main/examples/state.rs"
+            >Illustrative delivery order. Run cargo run --example state to check the first two
+            events.</a
+          ><span>04 / 13</span>
+        </footer>
+        <aside>
+          Speaker 2. Revision 8 was sent before 9. The datagram overtook the stream. Keeping only
+          one number either loses the commit or moves the pointer backwards.
+        </aside>
+      </section>
+      <section class="">
+        <div class="nav">
+          <span class="brand"
+            ><svg viewBox="0 0 40 40" width="35" height="35" aria-hidden="true">
+              <path fill="#344be6" d="M1 21 19 3h17L18 21zM1 23h17l15 15H16z" />
+              <path fill="#94aaff" d="M21 21 38 4v17L30 29Z" /></svg
+            >Kite</span
+          ><span>Delivery policy</span>
+        </div>
+        <h2>Give a late release another chance</h2>
+        <div class="rows">
+          <div class="row">
+            <b>1 Send once</b><span>The final snapshot travels on the reliable QUIC stream.</span>
+          </div>
+          <div class="row">
+            <b>2 Wait for a receipt</b
+            ><span
+              >If it is late, send the same revision as a datagram. Allow at most three copies,
+              spaced by 1.25 times the round trip with a 16 ms floor.</span
+            >
+          </div>
+          <div class="row">
+            <b>3 Apply once</b
+            ><span
+              >A matching copy can trigger another receipt. It cannot install the same revision
+              twice. The stream stays active.</span
+            >
+          </div>
+        </div>
+        <footer>
+          <a href="https://github.com/zamadshakil/kite-p2p/blob/main/repair.go"
+            >Timer interval is max(16 ms, 1.25 × measured RTT). With no prior sample use 100 ms.</a
+          ><span>05 / 13</span>
+        </footer>
+        <aside>
+          Speaker 2. A shorter delay costs more traffic. We stop on a receipt. The datagram controls
+          get the same budget. The first authenticated copy to arrive can install the state.
+        </aside>
+      </section>
+      <section class="">
+        <div class="nav">
+          <span class="brand"
+            ><svg viewBox="0 0 40 40" width="35" height="35" aria-hidden="true">
+              <path fill="#344be6" d="M1 21 19 3h17L18 21zM1 23h17l15 15H16z" />
+              <path fill="#94aaff" d="M21 21 38 4v17L30 29Z" /></svg
+            >Kite</span
+          ><span>Security</span>
+        </div>
+        <h2>Both peers check who is on the other end</h2>
+        <div class="rows">
+          <div class="row">
+            <b>Identity</b
+            ><span
+              >Each peer checks the exact certificate fingerprint verified through a trusted
+              channel.</span
+            >
+          </div>
+          <div class="row">
+            <b>Key agreement</b
+            ><span
+              >TLS 1.3 combines X25519 and ML-KEM-768. Both peers authenticate with ML-DSA-44.</span
+            >
+          </div>
+          <div class="row">
+            <b>Limits</b
+            ><span
+              >The network can see addresses and timing. A compromised endpoint can lie. No early
+              application data is accepted.</span
+            >
+          </div>
+        </div>
+        <footer>
+          <a href="https://github.com/zamadshakil/kite-p2p/blob/main/docs/security.md"
+            >RFC 10024, FIPS 203 and 204, RFC 9881. ML-DSA for TLS remains a draft at review.</a
+          ><span>06 / 13</span>
+        </footer>
+        <aside>
+          Speaker 2. A public key does not identify a person by itself. Pin verification is the
+          trust ceremony. The key exchange is hybrid. The signature scheme is a single algorithm.
+        </aside>
+      </section>
+      <section class="">
+        <div class="nav">
+          <span class="brand"
+            ><svg viewBox="0 0 40 40" width="35" height="35" aria-hidden="true">
+              <path fill="#344be6" d="M1 21 19 3h17L18 21zM1 23h17l15 15H16z" />
+              <path fill="#94aaff" d="M21 21 38 4v17L30 29Z" /></svg
+            >Kite</span
+          ><span>Experiment</span>
+        </div>
+        <h2>One workload tests nine delivery policies</h2>
+        <div class="shot">
+          <div>
+            <p><strong>18 moves. One release.</strong></p>
+            <p>Cut outgoing packets as motion starts. Cut them again on release.</p>
+            <p>Change the gap. Replay a measured round. Watch what reaches the receiver.</p>
+            <a href="replay.html">Open recorded replay ↗</a>
+          </div>
+          <img
+            src="dashboard.png"
+            alt="Kite dashboard showing arrivals from a three-round comparison"
+          />
+        </div>
+        <footer>
+          <a href="https://github.com/zamadshakil/kite-p2p/blob/main/showcase/demo.md"
+            >The dashboard runs three rounds of concurrent pairs. The following results come from
+            separate 12-round batches.</a
+          ><span>07 / 13</span>
+        </footer>
+        <aside>
+          Speaker 3. Switch to the running app. Show the 24 ms cut on a single stream. Pause replay
+          near 45 ms. Switch to Final position, then try WireGuard matched at 110 ms. Use the
+          offline replay only if needed.
+        </aside>
+      </section>
+      <section class="">
+        <div class="nav">
+          <span class="brand"
+            ><svg viewBox="0 0 40 40" width="35" height="35" aria-hidden="true">
+              <path fill="#344be6" d="M1 21 19 3h17L18 21zM1 23h17l15 15H16z" />
+              <path fill="#94aaff" d="M21 21 38 4v17L30 29Z" /></svg
+            >Kite</span
+          ><span>Freshness</span>
+        </div>
+        <h2>Fresh movement returned sooner with Kite</h2>
+        <div class="chart">
+          <div class="barline main">
+            <span>Kite</span><i style="width: 53.73285714285714%"></i><b>37.6 ms</b>
+          </div>
+          <div class="barline warm">
+            <span>One QUIC stream</span><i style="width: 85.32%"></i><b>59.7 ms</b>
+          </div>
+          <div class="barline">
+            <span>QUIC matched</span><i style="width: 54.59214285714286%"></i><b>38.2 ms</b>
+          </div>
+          <div class="barline">
+            <span>WireGuard matched</span><i style="width: 54.74785714285715%"></i><b>38.3 ms</b>
+          </div>
+        </div>
+        <p class="sub">
+          The stream delivered old positions first. The two matched datagram paths were close to
+          Kite.
+        </p>
+        <footer>
+          <a href="https://github.com/zamadshakil/kite-p2p/blob/main/results/baseline/summary.json"
+            >Median time from cut start to first post-cut move. 24 ms cut, 10 ms each way, 12 trials
+            per path.</a
+          ><span>08 / 13</span>
+        </footer>
+        <aside>
+          Speaker 3. The first fresh move must have been generated after the cut. The stream showed
+          all 18 positions. Kite typically showed 13. Ask which behavior the application wants.
+        </aside>
+      </section>
+      <section class="">
+        <div class="nav">
+          <span class="brand"
+            ><svg viewBox="0 0 40 40" width="35" height="35" aria-hidden="true">
+              <path fill="#344be6" d="M1 21 19 3h17L18 21zM1 23h17l15 15H16z" />
+              <path fill="#94aaff" d="M21 21 38 4v17L30 29Z" /></svg
+            >Kite</span
+          ><span>Final delivery</span>
+        </div>
+        <h2>The copy policy cut the wait for release</h2>
+        <div class="chart">
+          <div class="barline main">
+            <span>Kite</span><i style="width: 38.1785%"></i><b>38.2 ms</b>
+          </div>
+          <div class="barline warm">
+            <span>Kite without copies</span><i style="width: 90.4595%"></i><b>90.5 ms</b>
+          </div>
+          <div class="barline">
+            <span>One QUIC stream</span><i style="width: 78.6805%"></i><b>78.7 ms</b>
+          </div>
+          <div class="barline">
+            <span>QUIC matched</span><i style="width: 38.3625%"></i><b>38.4 ms</b>
+          </div>
+          <div class="barline">
+            <span>WireGuard matched</span><i style="width: 39.269%"></i><b>39.3 ms</b>
+          </div>
+        </div>
+        <p class="sub">
+          Every path shown saved 12 of 12 releases. The matched controls also benefited from
+          retries.
+        </p>
+        <footer>
+          <a
+            href="https://github.com/zamadshakil/kite-p2p/blob/main/results/baseline/interruption.csv"
+            >Median time from release to installation. 24 ms cut, 10 ms each way. Equal application
+            copy budget for matched paths.</a
+          ><span>09 / 13</span>
+        </footer>
+        <aside>
+          Speaker 4. Distinguish installation from round-trip confirmation. These figures use the
+          same run and rounded medians. All times start at release. This is an application policy
+          result.
+        </aside>
+      </section>
+      <section class="">
+        <div class="nav">
+          <span class="brand"
+            ><svg viewBox="0 0 40 40" width="35" height="35" aria-hidden="true">
+              <path fill="#344be6" d="M1 21 19 3h17L18 21zM1 23h17l15 15H16z" />
+              <path fill="#94aaff" d="M21 21 38 4v17L30 29Z" /></svg
+            >Kite</span
+          ><span>Sensitivity</span>
+        </div>
+        <h2>A longer cut changes the result</h2>
+        <table class="data">
+          <tr>
+            <th>Path</th>
+            <th>24 ms cut</th>
+            <th>75 ms cut</th>
+            <th>110 ms cut</th>
+          </tr>
+          <tr class="focus">
+            <td>Kite</td>
+            <td>38.5 ms</td>
+            <td>93.1 ms</td>
+            <td>163.1 ms</td>
+          </tr>
+          <tr class="">
+            <td>One QUIC stream</td>
+            <td>79.8 ms</td>
+            <td>90.9 ms</td>
+            <td>238.2 ms</td>
+          </tr>
+          <tr class="">
+            <td>QUIC matched</td>
+            <td>38.4 ms</td>
+            <td>92.6 ms</td>
+            <td>0 of 12 saved</td>
+          </tr>
+          <tr class="">
+            <td>WireGuard matched</td>
+            <td>38.7 ms</td>
+            <td>93.9 ms</td>
+            <td>0 of 12 saved</td>
+          </tr>
+        </table>
+        <p class="sub">
+          The stream won at 75 ms. At 110 ms, both datagram-only paths ran out of attempts.
+        </p>
+        <footer>
+          <a href="https://github.com/zamadshakil/kite-p2p/blob/main/results/duration/breakdown.csv"
+            >Separate sweep. Each time is the median for 12 of 12 saved positions. 10 ms delay each
+            way. 450 ms deadline.</a
+          ><span>10 / 13</span>
+        </footer>
+        <aside>
+          Speaker 4. This is a separate run. Timer-based redundancy is not free. At 75 and 110 ms
+          Kite sent 36 additional datagrams over 12 trials for each condition.
+        </aside>
+      </section>
+      <section class="">
+        <div class="nav">
+          <span class="brand"
+            ><svg viewBox="0 0 40 40" width="35" height="35" aria-hidden="true">
+              <path fill="#344be6" d="M1 21 19 3h17L18 21zM1 23h17l15 15H16z" />
+              <path fill="#94aaff" d="M21 21 38 4v17L30 29Z" /></svg
+            >Kite</span
+          ><span>Cost</span>
+        </div>
+        <h2>Kite pays more to establish a session</h2>
+        <table class="data">
+          <tr>
+            <th>64-byte exchange</th>
+            <th>Cold median</th>
+            <th>UDP payload</th>
+            <th>Warm median</th>
+          </tr>
+          <tr class="focus">
+            <td>Kite commit</td>
+            <td>8.38 ms</td>
+            <td>19,168 B</td>
+            <td>241 µs</td>
+          </tr>
+          <tr class="">
+            <td>QUIC stream</td>
+            <td>7.70 ms</td>
+            <td>19,185 B</td>
+            <td>231 µs</td>
+          </tr>
+          <tr class="">
+            <td>Classical QUIC</td>
+            <td>3.34 ms</td>
+            <td>4,127 B</td>
+            <td>229 µs</td>
+          </tr>
+          <tr class="">
+            <td>WireGuard UDP</td>
+            <td>3.27 ms</td>
+            <td>448 B</td>
+            <td>249 µs</td>
+          </tr>
+        </table>
+        <p class="sub">
+          WireGuard opened faster. The cold measurement includes setup through the first application
+          receipt.
+        </p>
+        <footer>
+          <a href="https://github.com/zamadshakil/kite-p2p/blob/main/docs/benchmarks.md"
+            >Loopback. 12 cold and 960 warm observations per row. Rounded bytes include both
+            directions. Different authentication profiles.</a
+          ><span>11 / 13</span>
+        </footer>
+        <aside>
+          Speaker 4. Larger key shares, certificates and signatures travel over multiple packets.
+          This comparison changes more than one primitive. It is not a measurement of ML-KEM alone.
+        </aside>
+      </section>
+      <section class="">
+        <div class="nav">
+          <span class="brand"
+            ><svg viewBox="0 0 40 40" width="35" height="35" aria-hidden="true">
+              <path fill="#344be6" d="M1 21 19 3h17L18 21zM1 23h17l15 15H16z" />
+              <path fill="#94aaff" d="M21 21 38 4v17L30 29Z" /></svg
+            >Kite</span
+          ><span>Adoption</span>
+        </div>
+        <h2>A second writer can implement the draft</h2>
+        <div class="rows">
+          <div class="row">
+            <b>Today</b
+            ><span
+              >A native Rust crate, six frame types and public test vectors. A separate Go writer
+              passed the TCP exchange test.</span
+            >
+          </div>
+          <div class="row">
+            <b>Next test</b
+            ><span
+              >Build a QUIC peer with a different TLS provider. Test on two machines, competing
+              traffic and real wireless links.</span
+            >
+          </div>
+          <div class="row">
+            <b>Before adoption</b
+            ><span
+              >Review congestion costs, key rotation and reachability. Publish interoperability
+              findings before seeking IETF review.</span
+            >
+          </div>
+        </div>
+        <footer>
+          <a href="https://github.com/zamadshakil/kite-p2p/blob/main/docs/implement.md"
+            >The test shares a TLS provider. No independent QUIC implementation or IETF submission
+            is claimed.</a
+          ><span>12 / 13</span>
+        </footer>
+        <aside>
+          Speaker 4. The receiver already accepts a separately written standard-library client on
+          TCP. Future deployments need consented routing and measured performance on real paths.
+        </aside>
+      </section>
+      <section class="dark">
+        <div class="nav">
+          <span class="brand"
+            ><svg viewBox="0 0 40 40" width="35" height="35" aria-hidden="true">
+              <path fill="#344be6" d="M1 21 19 3h17L18 21zM1 23h17l15 15H16z" />
+              <path fill="#94aaff" d="M21 21 38 4v17L30 29Z" /></svg
+            >Kite</span
+          ><span>Conclusion</span>
+        </div>
+        <div class="hero">
+          <h1>Let old moves go.<br />Confirm the release.</h1>
+          <p>
+            The experiment is open. Change the interruption, inspect the receipts and decide whether
+            the extra copies earn their cost.
+          </p>
+        </div>
+        <footer>
+          <a href="https://github.com/zamadshakil/kite-p2p/blob/main/README.md"
+            >github.com/zamadshakil/kite-p2p</a
+          ><span>13 / 13</span>
+        </footer>
+        <aside>
+          Invite the panel to select a gap or compare with the base policy. Keep the limitations
+          visible. A receipt confirms application memory and never proves permanent storage.
+        </aside>
+      </section>
+    </div>
+    <div id="keys">
+      <button onclick="go(idx-1)">←</button><button onclick="notes()">Notes (N)</button
+      ><button onclick="full()">Full screen (F)</button><button onclick="go(idx+1)">→</button>
+    </div>
+    <script>
+      const all = [...document.querySelectorAll("section")];
+      let idx = 0,
+        timer;
+      function resize() {
+        document.body.style.setProperty("--scale", Math.min(innerWidth / 1440, innerHeight / 810));
+      }
+      function go(i) {
+        idx = Math.max(0, Math.min(all.length - 1, i));
+        all.forEach((s, n) => s.classList.toggle("active", n === idx));
+        history.replaceState(null, "", "#" + (idx + 1));
+      }
+      function notes() {
+        document.body.classList.toggle("notes");
+      }
+      function full() {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else document.documentElement.requestFullscreen();
+      }
+      onresize = resize;
+      onkeydown = (e) => {
+        if (e.target.tagName === "BUTTON" && e.key === " ") return;
+        switch (e.key.toLowerCase()) {
+          case "arrowright":
+          case "pagedown":
+          case " ":
+            go(idx + 1);
+            break;
+          case "arrowleft":
+          case "pageup":
+            go(idx - 1);
+            break;
+          case "home":
+            go(0);
+            break;
+          case "end":
+            go(all.length - 1);
+            break;
+          case "n":
+            notes();
+            break;
+          case "f":
+            full();
+            break;
+        }
+      };
+      onpointermove = () => {
+        clearTimeout(timer);
+        document.body.classList.add("awake");
+        timer = setTimeout(() => document.body.classList.remove("awake"), 2200);
+      };
+      let start;
+      ontouchstart = (e) => (start = e.touches[0].clientX);
+      ontouchend = (e) => {
+        const d = e.changedTouches[0].clientX - start;
+        if (Math.abs(d) > 50) go(idx + Math.sign(-d));
+      };
+      resize();
+      go(Number(location.hash.slice(1)) - 1 || 0);
+    </script>
+  </body>
+</html>

@@ -40,7 +40,7 @@ var font []byte
 var livePage = func() []byte {
 	page := bytes.Replace(dashboard, []byte("/*STYLE*/"), styles, 1)
 	page = bytes.Replace(page, []byte("/*SCRIPT*/"), behavior, 1)
-	page = bytes.Replace(page, []byte("/*ARCHIVE*/null"), report, 1)
+	page = bytes.Replace(page, []byte("KITE_ARCHIVE"), report, 1)
 	return bytes.Replace(page, []byte("FONT_DATA"), []byte(base64.StdEncoding.EncodeToString(font)), 1)
 }()
 

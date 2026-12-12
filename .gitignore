@@ -15,6 +15,9 @@
 /lab/audit.jsonl
 /.impeccable/
 /out/
+/qa-output/
+/out-bench/
+/out-sweep/
 __pycache__/
 .DS_Store
 Thumbs.db
