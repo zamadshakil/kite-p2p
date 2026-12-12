@@ -1,0 +1,74 @@
+name: Attested Windows bundle
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Build both endpoints from the selected revision
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          rustup toolchain install 1.98.0 --profile minimal
+          $env:CGO_ENABLED = '0'
+          $env:CARGO_ENCODED_RUSTFLAGS = ("--remap-path-prefix=$PWD=kite","--remap-path-prefix=$env:USERPROFILE=builder" -join [char]31)
+          New-Item -ItemType Directory -Path package
+          go test -count=1 -timeout 120s ./...
+          go build -trimpath -buildvcs=false -o package/kite.exe ./cmd/kite
+          cargo +1.98.0 test --locked --release --manifest-path native/Cargo.toml
+          cargo +1.98.0 build --locked --release --manifest-path native/Cargo.toml
+          Copy-Item native/target/release/kite-native.exe package/
+          python lab/hosts/interop.py package/kite.exe package/kite-native.exe
+          python lab/hosts/invitations.py package/kite.exe package/kite-native.exe
+          $env:KITE_NATIVE = (Resolve-Path package/kite-native.exe).Path
+          go test -timeout 120s -count=1 -run TestNative .
+          Copy-Item README.md,LICENSE,THIRD_PARTY.md,SECURITY.md,CHANGELOG.md package/
+          Copy-Item docs -Recurse -Destination package/docs
+          git rev-parse HEAD | Set-Content -Encoding ascii package/REVISION.txt
+          Compress-Archive -Path package/* -DestinationPath Kite-windows-x64.zip
+          $hash=(Get-FileHash Kite-windows-x64.zip -Algorithm SHA256).Hash.ToLower()
+          "$hash  Kite-windows-x64.zip" | Set-Content -Encoding ascii SHA256SUMS.txt
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: Kite-windows-x64.zip
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-x64
+          path: |
+            Kite-windows-x64.zip
+            SHA256SUMS.txt
+          if-no-files-found: error
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: windows
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Publish only the attested archive for this tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" --name windows-x64
+          sha256sum -c SHA256SUMS.txt
+          gh attestation verify Kite-windows-x64.zip --repo "$GH_REPO" --source-ref "$GITHUB_REF"
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Kite $GITHUB_REF_NAME" --notes "Experimental snapshot delivery. See CHANGELOG.md and docs/review.md at this tag for behavior, scope and limitations." Kite-windows-x64.zip SHA256SUMS.txt

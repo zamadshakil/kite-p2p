@@ -1,13 +1,8 @@
-package kite
+package lab
 
 import (
-	"crypto/sha256"
 	"encoding/json"
-	"encoding/pem"
-	"fmt"
 	"net/http/httptest"
-	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -52,34 +47,4 @@ func TestLocalControls(t *testing.T) {
 			t.Fatal(s)
 		}
 	}
-}
-func TestIssuedIdentity(t *testing.T) {
-	dir := t.TempDir()
-	a, b := filepath.Join(dir, "a"), filepath.Join(dir, "b")
-	if exportID(a) != nil || exportID(b) != nil {
-		t.Fatal("export")
-	}
-	if exportID(a) == nil {
-		t.Fatal("identity overwrite")
-	}
-	if _, _, e := readIDs(a, b+".crt", "00"); e == nil {
-		t.Fatal("pin")
-	}
-	if _, _, e := readIDs(a, b+".crt", certHash(t, b+".crt")); e != nil {
-		t.Fatal(e)
-	}
-	if _, _, e := readIDs(a, a+".crt", certHash(t, a+".crt")); e == nil {
-		t.Fatal("self as peer")
-	}
-}
-func certHash(t *testing.T, name string) string {
-	raw, e := os.ReadFile(name)
-	if e != nil {
-		t.Fatal(e)
-	}
-	block, _ := pem.Decode(raw)
-	if block == nil {
-		t.Fatal("PEM")
-	}
-	return fmt.Sprintf("%x", sha256.Sum256(block.Bytes))
 }

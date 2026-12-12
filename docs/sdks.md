@@ -1,4 +1,4 @@
-# Embed Kite 0.2
+# Embed Kite 0.3
 
 Choose one object whose newest snapshot can replace an older one. A shared pointer, a slide position or a diagram selection is a good fit. A receipt confirms the receiver installed a value in memory. A new session starts from revision zero. Reconcile with an application snapshot after reconnecting.
 
@@ -7,8 +7,8 @@ Choose one object whose newest snapshot can replace an older one. A shared point
 | Generate ML-DSA-44 credentials and verify a pin | Yes | Yes |
 | QUIC v1 stream, DATAGRAM and copies | Yes | Yes |
 | TLS/TCP stream-only | Yes | Yes |
-| Optional ticket profile | `kite.Reconnect` | Base profile only |
-| Signed ICE and TURN adapter | `Peer.Offer` and `Peer.Answer` | Explicit address only |
+| Optional ticket profile | `kite.Reconnect` | `Transport::Reconnect` |
+| Signed ICE and TURN adapter | `Peer.Offer` and `Peer.Answer` | `Credentials::offer`, `Credentials::answer` |
 
 Both base implementations support the same six [record types](spec.md). Rust uses [Quinn](https://docs.rs/quinn/0.11.12/quinn/), Tokio, [rustls with AWS-LC](https://docs.rs/rustls/latest/rustls/crypto/aws_lc_rs/index.html) and the linked state crate. It runs without Go or WebAssembly. The Go receiver runs the Rust state machine using wazero. Both ship from source. No registry account or package publication is necessary.
 
@@ -32,7 +32,7 @@ Type `~drag`, then `placed`, then `/quit`. Expect receipts for revisions 1 and 2
 
 ## Go
 
-In a consuming Go module, use `go get github.com/zamadshakil/kite-p2p@v0.2.0`. From the source checkout run `go run ./examples/pair ALICE_PIN BOB_PIN` with test identities in the working directory. This [complete example](../examples/pair/main.go) creates two connections on a local ephemeral port. The second uses a ticket if the first session supplied it. In applications keep the same peer object for the same two credentials and transport.
+In a consuming Go module, use `go get github.com/zamadshakil/kite-p2p@v0.3.0`. From the source checkout run `go run ./examples/pair ALICE_PIN BOB_PIN` with test identities in the working directory. This [complete example](../examples/pair/main.go) creates two connections on a local ephemeral port. The second uses a ticket if the first session supplied it. In applications keep the same peer object for the same two credentials and transport.
 
 ```go
 import (
@@ -58,7 +58,7 @@ Use a path dependency for local changes or pin the Git tag in your application m
 
 ```toml
 [dependencies]
-kite-net = { git = "https://github.com/zamadshakil/kite-p2p", tag = "v0.2.0" }
+kite-net = { git = "https://github.com/zamadshakil/kite-p2p", tag = "v0.3.0" }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 anyhow = "1"
 ```
@@ -71,7 +71,9 @@ cargo run --locked --manifest-path native/Cargo.toml --example publish -- BOB_PI
 
 Load `Credentials` and use `Listener::bind(id, addr, Transport::Quic).await?` for a receiver. Call `accept().await?` and loop on `receive().await?` until it returns `None`. Inspect `snapshot()` after each change. The [native CLI](../native/src/main.rs) shows both sides. One task owns a session. Drop it on cancellation or any protocol error. The Rust endpoint loads keys as PKCS#8 PEM.
 
-## Authorized discovery in Go
+## Authorized discovery
+
+Both executables accept these commands. For a mixed session use `kite-native` on either side. Rust selects one local IPv4 for host ICE. Its TURN socket follows the operating system route to the named server. Use a private directory accessible only to the two participants.
 
 The application supplies a private signaling channel. The signed offer and answer discover the ephemeral port for one approved IP. They contain temporary ICE credentials. Keep them confidential. No scan or public directory is involved.
 
@@ -88,6 +90,14 @@ For the file adapter, use two terminals with the same private scratch directory 
 For a private LAN set `-local` to the selected local IPv4 address and `-allow` to the verified peer IPv4 address. For an existing operator-approved UDP relay set `-turn` to its numeric IPv4 and port and `-allow` to the expected remote relay allocation IP. Both sides need operator-issued `KITE_TURN_USER` and `KITE_TURN_PASSWORD` environment variables. Never commit these values. Each side must share the same route type. No TURN credentials are part of the signal. A relay service and a confidential signaling channel must already be available.
 
 To replace files, have the writer call `pending, offer, err := peer.Offer(ctx, route)`, defer `pending.Close()` and transfer the bytes privately. The reader calls `peer.Answer(ctx, route, offer, sendAnswer)`. Its callback transmits the answer before accepting the connection. The writer calls `pending.Dial(ctx, answer)` concurrently. Both calls must progress. The result is the normal reader or writer. See [the end-to-end tests](../discovery_test.go) and [extension rules](extensions.md).
+
+## Validation and reconnects
+
+* **Go** uses `r.ReceiveValidated(ctx, func(s kite.Snapshot) error { ... })`. An error rejects the candidate before installation. Test local rejection with `errors.Is(err, kite.ErrRejected)`. Use `w.PublishPreview(bytes)` for a replaceable, one-slot QUIC queue. `Preview` waits for a receipt. Keep the listener open until QUIC readers finish because they share its socket.
+* **Rust** uses `sub.receive_validated(|s| { ... Ok(()) }).await?`. The closure sees the proposed snapshot. The plain receive methods in both languages accept all well-formed values. Use `writer.try_preview(bytes)?` to submit a replaceable QUIC datagram without waiting for confirmation. The return value is an optional revision. For a shorter commit budget use `commit_with_timeout`.
+* **Recovery** starts with `errors.Is(err, kite.ErrUnknownOutcome)` in Go or `err.downcast_ref::<kite_net::UnknownOutcome>()` in Rust. A dispatched commit that loses its receipt may have succeeded. Close and reconcile the full object out of band. Cancellation after dispatch is equally uncertain. Never retry a side effect based on a missing receipt.
+* **Tickets** require both endpoints to choose the separate reconnect mode. Keep the same peer credentials and listener across dials. Rust CLI `-resume` runs two sessions with a single credential pair. Separate the two input groups with `/quit`. In Go, call `Resumed()` to measure actual reuse. A cache miss requires full authentication.
+* **Rust discovery** starts with `let (mut pending, offer) = id.offer(route).await?;`. Transfer the bytes privately. The reader calls `id.answer(route, &offer, send_answer).await?`. Concurrently the writer calls `pending.dial(&reply).await?`. See the [CLI implementation](../native/src/main.rs).
 
 ## Failure handling
 

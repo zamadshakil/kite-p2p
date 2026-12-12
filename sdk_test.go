@@ -14,7 +14,7 @@ func TestPeerAPI(t *testing.T) {
 	}
 	a, b := r.pq[0], r.pq[1]
 	for _, mode := range []Mode{QUIC, TCP, Reconnect} {
-		client, server := paired(a, b.leaf, mode), paired(b, a.leaf, mode)
+		client, server := paired(a, b.Leaf, mode), paired(b, a.Leaf, mode)
 		ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
 		defer cancel()
 		s, e := server.Listen(netip.MustParseAddrPort("127.0.0.1:0"))

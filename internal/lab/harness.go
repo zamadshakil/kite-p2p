@@ -1,4 +1,4 @@
-package kite
+package lab
 
 // Fixed, in-process benchmark fixtures. Every real socket in this file binds
 // 127.0.0.1. The optional gate acts on ciphertext after the protocol stack.
@@ -9,6 +9,7 @@ import (
 	"crypto/tls"
 	"errors"
 	"fmt"
+	"github.com/zamadshakil/kite-p2p/internal/session"
 	"net"
 	"net/netip"
 	"sync/atomic"
@@ -20,7 +21,6 @@ import (
 )
 
 var loop = netip.MustParseAddr("127.0.0.1")
-var epoch = time.Now()
 
 // Single ordered, bounded queue per direction for the optional delay condition.
 type delayed struct {
@@ -86,7 +86,7 @@ type gate struct {
 }
 
 func (g *gate) lose(n int) bool {
-	if time.Since(epoch).Nanoseconds() < g.until.Load() {
+	if session.TickNS() < g.until.Load() {
 		g.dropped.Add(1)
 		return true
 	}
@@ -94,7 +94,7 @@ func (g *gate) lose(n int) bool {
 	g.bytes.Add(int64(n))
 	return false
 }
-func (g *gate) blackOut(t time.Duration) { g.until.Store((time.Since(epoch) + t).Nanoseconds()) }
+func (g *gate) blackOut(t time.Duration) { g.until.Store(session.TickNS() + t.Nanoseconds()) }
 
 type measuredUDP struct {
 	net.PacketConn
@@ -189,13 +189,13 @@ func (b *localBind) Send(pkts [][]byte, ep conn.Endpoint) error {
 }
 
 type fixture struct {
-	a, b    *link
+	a, b    *session.Link
 	ab, ba  gate
 	start   int64
 	release func()
 }
 
-func (f *fixture) close() { f.a.close(); f.b.close(); f.release() }
+func (f *fixture) close() { f.a.Close(); f.b.Close(); f.release() }
 func wgFixture() (*fixture, error) {
 	f := &fixture{}
 	var dev [2]*device.Device
@@ -258,18 +258,18 @@ func wgFixture() (*fixture, error) {
 	f.a = wgLink(udp[0])
 	f.b = wgLink(udp[1])
 	ok = true
-	f.start = tickNS() // WG handshake starts on first payload.
+	f.start = session.TickNS() // WG handshake starts on first payload.
 	return f, nil
 }
-func wgLink(c net.Conn) *link {
-	l := newLink()
-	l.tx = func(p []byte, _ bool) error { return writeAll(c, p) }
-	l.closeFn = func() { c.Close() }
+func wgLink(c net.Conn) *session.Link {
+	l := session.NewLink()
+	l.Tx = func(p []byte, _ bool) error { return session.WriteAll(c, p) }
+	l.CloseFn = func() { c.Close() }
 	go func() {
 		for {
 			b := make([]byte, 1024)
 			n, e := c.Read(b)
-			if !l.emit(packet{b[:n], true, e}) || e != nil {
+			if !l.Emit(session.Packet{Data: b[:n], Fast: true, Err: e}) || e != nil {
 				return
 			}
 		}
@@ -277,8 +277,8 @@ func wgLink(c net.Conn) *link {
 	return l
 }
 
-func tlsFixture(a, b identity, tcp, classic bool) (*fixture, error) {
-	return configuredFixture(tlsProfile(a, b.leaf, false, classic), tlsProfile(b, a.leaf, true, classic), tcp)
+func tlsFixture(a, b session.Identity, tcp, classic bool) (*fixture, error) {
+	return configuredFixture(session.TlsProfile(a, b.Leaf, false, classic), session.TlsProfile(b, a.Leaf, true, classic), tcp)
 }
 func configuredFixture(cfg, srvCfg *tls.Config, tcp bool) (*fixture, error) {
 	f := &fixture{}
@@ -295,7 +295,7 @@ func configuredFixture(cfg, srvCfg *tls.Config, tcp bool) (*fixture, error) {
 			return nil, e
 		}
 	}
-	srv, e := listenAt("127.0.0.1:0", srvCfg, tcp, serverSock)
+	srv, e := session.ListenAt("127.0.0.1:0", srvCfg, tcp, serverSock)
 	if e != nil {
 		if clientSock != nil {
 			clientSock.Close()
@@ -303,7 +303,7 @@ func configuredFixture(cfg, srvCfg *tls.Config, tcp bool) (*fixture, error) {
 		return nil, e
 	}
 	f.release = func() {
-		srv.close()
+		srv.Close()
 		if clientSock != nil {
 			clientSock.Close()
 		}
@@ -311,20 +311,20 @@ func configuredFixture(cfg, srvCfg *tls.Config, tcp bool) (*fixture, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 6*time.Second)
 	defer cancel()
 	accepted := make(chan error, 1)
-	go func() { var err error; f.b, err = srv.accept(ctx); accepted <- err }()
-	f.start = tickNS()
-	f.a, e = connect(ctx, srv.addr, cfg, tcp, clientSock)
+	go func() { var err error; f.b, err = srv.Accept(ctx); accepted <- err }()
+	f.start = session.TickNS()
+	f.a, e = session.Connect(ctx, srv.Addr, cfg, tcp, clientSock)
 	if e != nil {
 		cancel()
 		f.release()
 		<-accepted
 		if f.b != nil {
-			f.b.close()
+			f.b.Close()
 		}
 		return nil, e
 	}
 	if err := <-accepted; err != nil {
-		f.a.close()
+		f.a.Close()
 		f.release()
 		return nil, err
 	}

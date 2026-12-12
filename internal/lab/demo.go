@@ -1,15 +1,16 @@
-package kite
+package lab
 
 import (
 	"bytes"
 	"context"
 	"crypto/rand"
-	_ "embed"
 	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/quic-go/quic-go"
+	"github.com/zamadshakil/kite-p2p/internal/session"
+	"github.com/zamadshakil/kite-p2p/lab"
+	"github.com/zamadshakil/kite-p2p/results"
 	"net"
 	"net/http"
 	"sync"
@@ -17,34 +18,16 @@ import (
 	"time"
 )
 
-func cleanExit(e error) bool {
-	var q *quic.ApplicationError
-	return errors.As(e, &q) && q.ErrorCode == 0
-}
-
-//go:embed lab/live.html
-var dashboard []byte
-
-//go:embed results/baseline/summary.json
-var report []byte
-
-//go:embed results/v02/dashboard.json
-var measurements []byte
-
-//go:embed lab/measurements.js
-var measurementScript []byte
-
-//go:embed lab/measurements.css
-var measurementStyle []byte
-
-//go:embed lab/desk.css
-var styles []byte
-
-//go:embed lab/desk.js
-var behavior []byte
-
-//go:embed lab/fonts/manrope.woff2
-var font []byte
+var (
+	dashboard         = assets.Dashboard
+	report            = results.Report
+	measurements      = results.Measurements
+	measurementScript = assets.Script
+	measurementStyle  = assets.Plots
+	styles            = assets.Styles
+	behavior          = assets.Behavior
+	font              = assets.Font
+)
 
 var livePage = func() []byte {
 	page := bytes.Replace(dashboard, []byte("/*STYLE*/"), styles, 1)
@@ -64,7 +47,7 @@ type move struct {
 	Final, Gap, Reset bool
 }
 type readout struct {
-	State           view
+	State           session.View
 	Profile         string
 	Sequence, Drops uint64
 	Ack             bool
@@ -76,7 +59,7 @@ type desk struct {
 	mu   sync.Mutex
 	r    *runner
 	f    *fixture
-	rx   *receiver
+	rx   *session.Receiver
 	seq  uint64
 	last time.Time
 }
@@ -85,7 +68,7 @@ func (d *desk) step(m move) (readout, error) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	if m.X < 0 || m.Y < 0 || m.X > 1000 || m.Y > 1000 {
-		return readout{}, malformed
+		return readout{}, session.Malformed
 	}
 	if d.f == nil || m.Reset || time.Since(d.last) > 45*time.Second {
 		if d.f != nil {
@@ -97,32 +80,33 @@ func (d *desk) step(m move) (readout, error) {
 			return readout{}, e
 		}
 		d.f = f
-		d.rx = new(receiver)
+		d.rx = new(session.Receiver)
 		d.seq = 0
-		go consume(f.b, false, d.rx, nil)
+		go session.Consume(f.b, false, d.rx, nil)
 	}
 	d.last = time.Now()
 	f := d.f
 	d.seq++
-	kind := byte(preview)
+	kind := byte(session.Preview)
 	limit := 150 * time.Millisecond
 	if m.Final {
-		kind = commit
+		kind = session.Commit
 		limit = 3 * time.Second
 	}
 	if m.Gap && m.Final {
 		f.ab.blackOut(65 * time.Millisecond)
 	}
-	t := tickNS()
-	_, mirrored, e := exchange(f.a, record{kind, d.seq, []byte(fmt.Sprintf("%d,%d", m.X, m.Y))}, false, limit)
-	if e != nil && !errors.Is(e, context.DeadlineExceeded) {
-		return readout{}, e
-	}
-	result := readout{d.rx.snapshot(), reportTLS(f.a), d.seq, uint64(f.ab.dropped.Load()), e == nil, (tickNS() - t) / 1000, mirrored}
-	if m.Final && e != nil {
+	t := session.TickNS()
+	_, mirrored, e := session.Exchange(f.a, session.Record{Kind: kind, Seq: d.seq, Body: []byte(fmt.Sprintf("%d,%d", m.X, m.Y))}, false, limit)
+	if e != nil && m.Final {
+		f.a.Abort()
 		f.close()
 		d.f = nil
 	}
+	if e != nil && !errors.Is(e, context.DeadlineExceeded) {
+		return readout{}, e
+	}
+	result := readout{d.rx.Snapshot(), session.ReportTLS(f.a), d.seq, uint64(f.ab.dropped.Load()), e == nil, (session.TickNS() - t) / 1000, mirrored}
 	return result, nil
 }
 func (d *desk) handler(host, path string) http.HandlerFunc {

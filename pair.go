@@ -6,6 +6,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"github.com/zamadshakil/kite-p2p/internal/session"
 	"io"
 	"net/netip"
 	"os"
@@ -15,12 +16,15 @@ import (
 // The file adapter is for a directory already shared privately by the two
 // participants. Applications can use their own authenticated signaling API.
 func writeSignal(path string, b []byte) error {
-	f, e := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
+	f, e := session.CreatePrivate(path)
 	if e != nil {
 		return e
 	}
 	_, e = f.Write(b)
 	end := f.Close()
+	if e != nil || end != nil {
+		_ = os.Remove(path)
+	}
 	if e != nil {
 		return e
 	}
@@ -140,7 +144,7 @@ func pairCLI(args []string) error {
 	if e != nil {
 		return e
 	}
-	fmt.Println("Authenticated", reportTLS(rd.l))
+	fmt.Println("Authenticated", session.ReportTLS(rd.l))
 	return rd.Receive(context.Background(), func(s Snapshot) {
 		fmt.Printf("displayed=%d %q committed=%d %q\n", s.Shown, s.Value, s.Confirmed, s.Saved)
 	})

@@ -1,8 +1,9 @@
-package kite
+package lab
 
 import (
 	"bytes"
 	"context"
+	"github.com/zamadshakil/kite-p2p/internal/session"
 	"testing"
 	"time"
 )
@@ -15,13 +16,13 @@ func TestWireGuardUserspace(t *testing.T) {
 	defer f.close()
 	ctx, cancel := context.WithTimeout(context.Background(), 4*time.Second)
 	defer cancel()
-	for _, d := range [][2]*link{{f.a, f.b}, {f.b, f.a}} {
+	for _, d := range [][2]*session.Link{{f.a, f.b}, {f.b, f.a}} {
 		data := []byte("authenticated userspace echo")
-		if e := d[0].tx(data, true); e != nil {
+		if e := d[0].Tx(data, true); e != nil {
 			t.Fatal(e)
 		}
-		p, e := d[1].next(ctx)
-		if e != nil || !bytes.Equal(data, p.data) {
+		p, e := d[1].Next(ctx)
+		if e != nil || !bytes.Equal(data, p.Data) {
 			t.Fatalf("delivery %v; packets %d,%d", e, f.ab.packets.Load(), f.ba.packets.Load())
 		}
 	}

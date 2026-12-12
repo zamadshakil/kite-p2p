@@ -1,14 +1,15 @@
-package kite
+package session
 
 import (
 	"context"
 	_ "embed"
+	"fmt"
 	"github.com/tetratelabs/wazero"
 	"github.com/tetratelabs/wazero/api"
 	"sync"
 )
 
-//go:embed lab/kite_state.wasm
+//go:embed kite_state.wasm
 var moduleBytes []byte
 
 // The fixed instance is a pure transition function with a single scratch page.
@@ -24,7 +25,7 @@ var engine struct {
 	err     error
 }
 
-func initEngine() error {
+func InitEngine() error {
 	engine.once.Do(func() {
 		ctx := context.Background()
 		engine.runtime = wazero.NewRuntimeWithConfig(ctx, wazero.NewRuntimeConfig().WithMemoryLimitPages(32))
@@ -50,31 +51,31 @@ func bit(b bool) uint64 {
 	}
 	return 0
 }
-func transition(b []byte, fast, tcp bool, shown, saved uint64) (uint64, error) {
-	if len(b) > head+maxBody {
-		return 0, malformed
+func Transition(b []byte, fast, tcp bool, shown, saved uint64) (uint64, error) {
+	if len(b) > Head+MaxBody {
+		return 0, Malformed
 	}
-	if e := initEngine(); e != nil {
+	if e := InitEngine(); e != nil {
 		return 0, e
 	}
 	engine.Lock()
 	defer engine.Unlock()
 	if !engine.module.Memory().Write(engine.at, b) {
-		return 0, malformed
+		return 0, Malformed
 	}
 	out, e := engine.fn.Call(context.Background(), uint64(len(b)), bit(fast), bit(tcp), shown, saved)
 	if e != nil {
 		return 0, e
 	}
 	if out[0] > 3 {
-		return 0, malformed
+		return 0, Malformed
 	}
 	return out[0], nil
 }
-func (rx *receiver) install(b []byte, r record, fast, tcp bool) (bool, error) {
+func (rx *Receiver) Install(b []byte, r Record, fast, tcp bool) (bool, error) {
 	rx.mu.Lock()
 	defer rx.mu.Unlock()
-	result, e := transition(b, fast, tcp, rx.v.Shown, rx.v.Confirmed)
+	result, e := Transition(b, fast, tcp, rx.v.Shown, rx.v.Confirmed)
 	if e != nil {
 		return false, e
 	}
@@ -83,13 +84,20 @@ func (rx *receiver) install(b []byte, r record, fast, tcp bool) (bool, error) {
 		return false, nil
 	}
 	payload := string(r.Body)
+	candidate := rx.v
 	if result&1 != 0 {
-		rx.v.Shown = r.Seq
-		rx.v.Value = payload
+		candidate.Shown = r.Seq
+		candidate.Value = payload
 	}
 	if result&2 != 0 {
-		rx.v.Confirmed = r.Seq
-		rx.v.Saved = payload
+		candidate.Confirmed = r.Seq
+		candidate.Saved = payload
 	}
+	if rx.Accept != nil {
+		if e := rx.Accept(candidate); e != nil {
+			return false, fmt.Errorf("%w: %w", ErrRejected, e)
+		}
+	}
+	rx.v = candidate
 	return true, nil
 }

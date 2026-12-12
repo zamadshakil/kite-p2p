@@ -2,13 +2,14 @@ package kite
 
 import (
 	"fmt"
+	"github.com/zamadshakil/kite-p2p/internal/session"
 	"io"
 	"time"
 )
 
 // One provisioned peer and one outstanding commit. Use only the sender's
 // monotonic clock. Keep peer addresses, keys and certificates out of results.
-func measurePeer(l *link, tcp bool, out io.Writer) error {
+func measurePeer(l *session.Link, tcp bool, out io.Writer) error {
 	mode := "quic"
 	if tcp {
 		mode = "tcp"
@@ -20,9 +21,9 @@ func measurePeer(l *link, tcp bool, out io.Writer) error {
 		}
 		body := make([]byte, size)
 		body[0] = byte(i)
-		start := tickNS()
-		ack, mirrorSent, e := exchange(l, record{commit, uint64(i), body}, tcp, 3*time.Second)
-		elapsed := tickNS() - start
+		start := session.TickNS()
+		ack, mirrorSent, e := session.Exchange(l, session.Record{Kind: session.Commit, Seq: uint64(i), Body: body}, tcp, 3*time.Second)
+		elapsed := session.TickNS() - start
 		if e != nil {
 			return e
 		}

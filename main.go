@@ -8,6 +8,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"github.com/zamadshakil/kite-p2p/internal/session"
 	"io"
 	"net/netip"
 	"os"
@@ -17,27 +18,15 @@ import (
 
 const usage = "kite demo | bench/sweep/study NEW_DIRECTORY | identity PREFIX | listen/send/measure -id PREFIX -peer PEER.crt -pin CERT_SHA256 -addr IP:PORT [-tcp] | offer/answer -id PREFIX -peer PEER.crt -pin CERT_SHA256 -signal PRIVATE_PREFIX -local IP -allow IP [-turn IP:PORT]"
 
-// Run executes a Kite lab command. Applications should use the peer API.
-func Run(args []string) error {
-	if len(args) == 0 || args[0] == "demo" {
-		return demo()
+// RunPeer executes a provisioned peer command. Applications should use the peer API.
+func RunPeer(args []string) error {
+	if len(args) == 0 {
+		return errors.New(usage)
 	}
 	switch args[0] {
 	case "identity":
 		if len(args) == 2 {
-			return exportID(args[1])
-		}
-	case "study":
-		if len(args) == 2 {
-			return study(args[1])
-		}
-	case "sweep":
-		if len(args) == 2 {
-			return sweep(args[1])
-		}
-	case "bench":
-		if len(args) == 2 {
-			return benchmark(args[1])
+			return session.ExportID(args[1])
 		}
 	case "listen", "send", "measure":
 		return peerCLI(args)
@@ -63,47 +52,47 @@ func peerCLI(args []string) error {
 	if e != nil || ap.Port() == 0 || (!ap.Addr().IsLoopback() && !ap.Addr().IsPrivate()) {
 		return errors.New("specify one allowed private or loopback address")
 	}
-	me, other, e := readIDs(*prefix, *peer, *pin)
+	me, other, e := session.ReadIDs(*prefix, *peer, *pin)
 	if e != nil {
 		return e
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
 	if args[0] == "listen" {
-		srv, e := listenAt(*addr, tlsProfile(me, other, true, false), *tcp, nil)
+		srv, e := session.ListenAt(*addr, session.TlsProfile(me, other, true, false), *tcp, nil)
 		if e != nil {
 			return e
 		}
-		defer srv.close()
-		fmt.Println("Listening on", srv.addr)
-		l, e := srv.accept(ctx)
+		defer srv.Close()
+		fmt.Println("Listening on", srv.Addr)
+		l, e := srv.Accept(ctx)
 		if e != nil {
 			return e
 		}
-		defer l.close()
-		fmt.Println("Authenticated", reportTLS(l))
-		rx := new(receiver)
-		e = consume(l, *tcp, rx, func(r record) {
-			s := rx.snapshot()
+		defer l.Close()
+		fmt.Println("Authenticated", session.ReportTLS(l))
+		rx := new(session.Receiver)
+		e = session.Consume(l, *tcp, rx, func(r session.Record) {
+			s := rx.Snapshot()
 			fmt.Printf("accepted=%d displayed=%d %q committed=%d %q\n", r.Seq, s.Shown, s.Value, s.Confirmed, s.Saved)
 		})
-		if errors.Is(e, io.EOF) || cleanExit(e) {
+		if errors.Is(e, io.EOF) || session.CleanExit(e) {
 			return nil
 		}
 		return e
 	}
-	l, e := connect(ctx, *addr, tlsProfile(me, other, false, false), *tcp, nil)
+	l, e := session.Connect(ctx, *addr, session.TlsProfile(me, other, false, false), *tcp, nil)
 	if e != nil {
 		return e
 	}
-	defer l.close()
+	defer l.Close()
 	if args[0] == "measure" {
 		return measurePeer(l, *tcp, os.Stdout)
 	}
 	return sendLines(l, *tcp)
 }
-func sendLines(l *link, tcp bool) error {
-	fmt.Println("Authenticated", reportTLS(l))
+func sendLines(l *session.Link, tcp bool) error {
+	fmt.Println("Authenticated", session.ReportTLS(l))
 	fmt.Println("Enter one full snapshot per line. Begin a preview with ~. A normal line commits. Type /quit to leave.")
 	lines := bufio.NewScanner(os.Stdin)
 	var seq uint64
@@ -112,22 +101,22 @@ func sendLines(l *link, tcp bool) error {
 		if s == "/quit" {
 			break
 		}
-		kind := byte(commit)
+		kind := byte(session.Commit)
 		if strings.HasPrefix(s, "~") {
 			s = s[1:]
-			kind = preview
+			kind = session.Preview
 		}
-		if len(s) == 0 || len(s) > maxBody {
+		if len(s) == 0 || len(s) > session.MaxBody {
 			fmt.Println("Need 1 to 900 bytes")
 			continue
 		}
 		seq++
 		timeout := 3 * time.Second
-		if kind == preview {
+		if kind == session.Preview {
 			timeout = 200 * time.Millisecond
 		}
-		ack, _, err := exchange(l, record{kind, seq, []byte(s)}, tcp, timeout)
-		if kind == preview && errors.Is(err, context.DeadlineExceeded) {
+		ack, _, err := session.Exchange(l, session.Record{Kind: kind, Seq: seq, Body: []byte(s)}, tcp, timeout)
+		if kind == session.Preview && errors.Is(err, context.DeadlineExceeded) {
 			fmt.Println("Preview unconfirmed")
 			continue
 		}

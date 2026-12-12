@@ -1,7 +1,8 @@
-package kite
+package lab
 
 import (
 	"fmt"
+	"github.com/zamadshakil/kite-p2p/internal/session"
 	"math/rand/v2"
 	"os"
 	"time"
@@ -12,7 +13,7 @@ func sweep(dir string) error {
 	if e := os.Mkdir(dir, 0755); e != nil {
 		return e
 	}
-	if e := initEngine(); e != nil {
+	if e := session.InitEngine(); e != nil {
 		return e
 	}
 	r, e := newRunner()

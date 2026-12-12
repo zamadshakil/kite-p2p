@@ -6,15 +6,16 @@ import sys
 import tempfile
 
 
-def check(binary, folder):
+def check(writer, reader, folder):
+    binaries = {'a': writer, 'b': reader}
     pins = {}
     for name in ("a", "b"):
-        result = sp.check_output([binary, "identity", name], cwd=folder, text=True)
+        result = sp.check_output([binaries[name], "identity", name], cwd=folder, text=True)
         pins[name] = result.split("SHA-256 ")[1].split()[0]
 
     def command(role, local, remote):
         return [
-            binary,
+            binaries[local],
             role,
             "-id",
             local,
@@ -54,5 +55,8 @@ def check(binary, folder):
 
 
 if __name__ == "__main__":
-    with tempfile.TemporaryDirectory() as folder:
-        check(str(Path(sys.argv[1]).resolve()), folder)
+    for writer in sys.argv[1:]:
+        for reader in sys.argv[1:]:
+            print(Path(writer).name, "->", Path(reader).name, flush=True)
+            with tempfile.TemporaryDirectory() as folder:
+                check(str(Path(writer).resolve()), str(Path(reader).resolve()), folder)

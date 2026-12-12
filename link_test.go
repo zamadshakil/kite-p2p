@@ -2,39 +2,40 @@ package kite
 
 import (
 	"context"
+	"github.com/zamadshakil/kite-p2p/internal/session"
 	"testing"
 	"time"
 )
 
 func TestCrossTransport(t *testing.T) {
-	a, e := makeID(false)
+	a, e := session.MakeID(false)
 	if e != nil {
 		t.Fatal(e)
 	}
-	b, e := makeID(false)
+	b, e := session.MakeID(false)
 	if e != nil {
 		t.Fatal(e)
 	}
 	for _, tcp := range []bool{true, false} {
 		ctx, cancel := context.WithTimeout(context.Background(), 6*time.Second)
 		defer cancel()
-		s, e := listenAt("127.0.0.1:0", tlsProfile(b, a.leaf, true, false), tcp, nil)
+		s, e := session.ListenAt("127.0.0.1:0", session.TlsProfile(b, a.Leaf, true, false), tcp, nil)
 		if e != nil {
 			t.Fatal(e)
 		}
-		defer s.close()
-		rx := new(receiver)
+		defer s.Close()
+		rx := new(session.Receiver)
 		errCh := make(chan error, 1)
 		go func() {
-			l, err := s.accept(ctx)
+			l, err := s.Accept(ctx)
 			if err != nil {
 				errCh <- err
 				return
 			}
-			defer l.close()
-			errCh <- consume(l, tcp, rx, nil)
+			defer l.Close()
+			errCh <- session.Consume(l, tcp, rx, nil)
 		}()
-		l, e := connect(ctx, s.addr, tlsProfile(a, b.leaf, false, false), tcp, nil)
+		l, e := session.Connect(ctx, s.Addr, session.TlsProfile(a, b.Leaf, false, false), tcp, nil)
 		if e != nil {
 			select {
 			case err := <-errCh:
@@ -43,20 +44,20 @@ func TestCrossTransport(t *testing.T) {
 			}
 			t.Fatal(e)
 		}
-		t.Log(reportTLS(l))
-		for _, r := range []record{{preview, 1, []byte("one")}, {commit, 2, []byte("two")}, {preview, 3, []byte("three")}, {commit, 4, []byte("four")}} {
-			if e = l.send(r, !tcp && r.Kind == preview); e != nil {
+		t.Log(session.ReportTLS(l))
+		for _, r := range []session.Record{{Kind: session.Preview, Seq: 1, Body: []byte("one")}, {Kind: session.Commit, Seq: 2, Body: []byte("two")}, {Kind: session.Preview, Seq: 3, Body: []byte("three")}, {Kind: session.Commit, Seq: 4, Body: []byte("four")}} {
+			if e = l.Send(r, !tcp && r.Kind == session.Preview); e != nil {
 				t.Fatal(e)
 			}
-			ack, e := readReceipt(l, ctx, tcp)
-			if e != nil || ack.Seq != r.Seq || ack.Kind != r.Kind|reply {
+			ack, e := session.ReadReceipt(l, ctx, tcp)
+			if e != nil || ack.Seq != r.Seq || ack.Kind != r.Kind|session.Reply {
 				t.Fatal(ack, e)
 			}
 		}
-		if rx.snapshot().Saved != "four" {
-			t.Fatal(rx.snapshot())
+		if rx.Snapshot().Saved != "four" {
+			t.Fatal(rx.Snapshot())
 		}
-		l.close()
+		l.Close()
 		select {
 		case <-errCh:
 		case <-ctx.Done():

@@ -103,5 +103,16 @@
       3,
       "c2"
     ]
+  ],
+  "cases": [
+    {"name":"tcp-ordered","transport":"tcp","rows":[["01","1","41",1,0,"81","stream"],["02","2","42",2,2,"82","stream"],["01","3","43",3,2,"81","stream"]]},
+    {"name":"equal-displayed","transport":"quic","rows":[["01","2","41",2,0,"81","datagram"],["02","2","42",2,0,"error","stream"]]},
+    {"name":"conflicting-original","transport":"quic","rows":[["42","2","41",2,2,"c2","datagram"],["02","2","42",2,2,"error","stream"]]},
+    {"name":"stream-repeated","transport":"quic","rows":[["42","1","41",1,1,"c2","datagram"],["02","1","41",1,1,"82","stream"],["02","1","41",1,1,"error","stream"]]},
+    {"name":"tcp-repeated","transport":"tcp","rows":[["02","1","41",1,1,"82","stream"],["02","1","41",1,1,"error","stream"]]},
+    {"name":"wrong-lane","transport":"quic","rows":[["02","1","41",0,0,"error","datagram"]]},
+    {"name":"mirror-on-tcp","transport":"tcp","rows":[["42","1","41",0,0,"error","stream"]]},
+    {"name":"preview-on-stream","transport":"quic","rows":[["01","1","41",0,0,"error","stream"]]},
+    {"name":"conflicting-mirror","transport":"quic","rows":[["02","1","41",1,1,"82","stream"],["42","1","42",1,1,"error","datagram"]]}
   ]
 }

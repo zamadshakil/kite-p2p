@@ -26,3 +26,7 @@
 __pycache__/
 .DS_Store
 Thumbs.db
+
+/native/fuzz/target/
+/native/fuzz/artifacts/
+/native/fuzz/corpus/

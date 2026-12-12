@@ -1,9 +1,34 @@
 //! Native Kite publisher and subscriber. One session carries one complete
 //! snapshot at a time. A receipt means applied in volatile memory.
 //! After cancelling a publish or receive future, drop that session.
+mod adapter;
+pub mod discovery;
 mod identity;
 mod net;
+#[cfg(test)]
+mod tests;
+mod tickets;
 mod timer;
+
+/// A dispatched commit may have been applied even though confirmation failed.
+#[derive(Debug)]
+pub struct UnknownOutcome {
+    pub revision: u64,
+}
+impl std::fmt::Display for UnknownOutcome {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "outcome of revision {} unknown", self.revision)
+    }
+}
+impl std::error::Error for UnknownOutcome {}
+#[derive(Debug)]
+pub struct Rejected;
+impl std::fmt::Display for Rejected {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("application rejected snapshot")
+    }
+}
+impl std::error::Error for Rejected {}
 use anyhow::{bail, ensure, Context, Result};
 pub use identity::{generate, Credentials};
 pub use kite_state::{Change, Kind};
@@ -55,6 +80,31 @@ impl Publisher {
         self.publish(Kind::Preview, bytes, Duration::from_millis(200))
             .await
     }
+    /// Queue a replaceable QUIC preview without waiting for a receipt.
+    /// Quinn evicts old datagrams when the bounded send buffer fills.
+    /// Use preview() for TCP or for explicit confirmation.
+    pub fn try_preview(&mut self, bytes: &[u8]) -> Result<Option<u64>> {
+        ensure!(
+            self.ready && !self.wire.is_tcp(),
+            "requires a healthy QUIC publisher"
+        );
+        let rev = self.revision.checked_add(1).context("revision overflow")?;
+        let b = encode(Kind::Preview, rev, bytes)?;
+        if !self.wire.datagram(b)? {
+            return Ok(None);
+        }
+        self.revision = rev;
+        Ok(Some(rev))
+    }
+    pub async fn commit_with_timeout(&mut self, bytes: &[u8], limit: Duration) -> Result<Receipt> {
+        ensure!(
+            !limit.is_zero() && limit <= Duration::from_secs(3),
+            "invalid budget"
+        );
+        self.publish(Kind::Commit, bytes, limit)
+            .await?
+            .context("commit unconfirmed")
+    }
     /// Failure leaves the outcome unknown. Reconnect before publishing again.
     pub async fn commit(&mut self, bytes: &[u8]) -> Result<Receipt> {
         self.publish(Kind::Commit, bytes, Duration::from_secs(3))
@@ -78,79 +128,91 @@ impl Publisher {
         let tcp = self.wire.is_tcp();
         let start = Instant::now();
         let end = start + limit;
-        self.wire.send(b, kind == Kind::Preview && !tcp).await?;
-        let plan = self.timer.plan();
-        let mut copies = 0;
-        let mut next = start + plan[0];
-        loop {
-            let can_copy = kind == Kind::Commit
-                && !tcp
-                && copies < plan.len()
-                && next + self.timer.rtt() < end;
-            let at = if can_copy { next } else { end };
-            let (b, fast) = match timeout_at(at, self.wire.next()).await {
-                Ok(v) => v?.context("closed before receipt")?,
-                Err(_) if can_copy && Instant::now() + self.timer.rtt() < end => {
-                    self.wire
-                        .send(encode(Kind::Mirror, revision, body)?, true)
-                        .await?;
-                    copies += 1;
-                    if copies < plan.len() {
-                        next = Instant::now() + plan[copies];
+        let mut op = self.wire.operation();
+        let result: Result<Option<Receipt>> = async {
+            timeout_at(end, op.wire.send(b, kind == Kind::Preview && !tcp)).await??;
+            let plan = self.timer.plan();
+            let mut copies = 0;
+            let mut next = start + plan[0];
+            loop {
+                let can_copy = kind == Kind::Commit
+                    && !tcp
+                    && copies < plan.len()
+                    && next + self.timer.rtt() < end;
+                let at = if can_copy { next } else { end };
+                let (b, fast) = match timeout_at(at, op.wire.next()).await {
+                    Ok(v) => v?.context("closed before receipt")?,
+                    Err(_) if can_copy && Instant::now() + self.timer.rtt() < end => {
+                        if !op.wire.datagram(encode(Kind::Mirror, revision, body)?)? {
+                            next = end;
+                            continue;
+                        }
+                        copies += 1;
+                        if copies < plan.len() {
+                            next = Instant::now() + plan[copies];
+                        }
+                        continue;
                     }
+                    Err(_) if can_copy => {
+                        next = end;
+                        continue;
+                    }
+                    Err(_) if kind == Kind::Preview => {
+                        return Ok(None);
+                    }
+                    Err(_) => bail!("commit deadline elapsed"),
+                };
+                let f = parse(&b)?;
+                ensure!(
+                    matches!(f.kind, Kind::Seen | Kind::Applied | Kind::Mirrored)
+                        && (!tcp || f.kind != Kind::Mirrored)
+                        && fast == (!tcp && f.kind != Kind::Applied),
+                    "receipt lane"
+                );
+                if f.revision < revision {
                     continue;
                 }
-                Err(_) if can_copy => {
-                    next = end;
-                    continue;
+                ensure!(
+                    f.revision == revision
+                        && match kind {
+                            Kind::Preview => f.kind == Kind::Seen,
+                            _ =>
+                                f.kind == Kind::Applied || (copies > 0 && f.kind == Kind::Mirrored),
+                        },
+                    "receipt mismatch"
+                );
+                let elapsed = start.elapsed();
+                if copies == 0 {
+                    self.timer.observe(elapsed)
                 }
-                Err(_) if kind == Kind::Preview => {
-                    self.ready = true;
-                    return Ok(None);
-                }
-                Err(_) => bail!("commit deadline elapsed"),
-            };
-            let f = parse(&b)?;
-            ensure!(
-                matches!(f.kind, Kind::Seen | Kind::Applied | Kind::Mirrored)
-                    && (!tcp || f.kind != Kind::Mirrored)
-                    && fast == (!tcp && f.kind != Kind::Applied),
-                "receipt lane"
-            );
-            if f.revision < revision {
-                continue;
+
+                return Ok(Some(Receipt {
+                    revision,
+                    kind: f.kind,
+                    elapsed,
+                    copies,
+                }));
             }
-            ensure!(
-                f.revision == revision
-                    && match kind {
-                        Kind::Preview => f.kind == Kind::Seen,
-                        _ => f.kind == Kind::Applied || (copies > 0 && f.kind == Kind::Mirrored),
-                    },
-                "receipt mismatch"
-            );
-            let elapsed = start.elapsed();
-            if copies == 0 {
-                self.timer.observe(elapsed)
-            }
-            self.ready = true;
-            return Ok(Some(Receipt {
-                revision,
-                kind: f.kind,
-                elapsed,
-                copies,
-            }));
+        }
+        .await;
+        op.complete = result.is_ok();
+        self.ready = op.complete;
+        if kind == Kind::Commit {
+            result.context(UnknownOutcome { revision })
+        } else {
+            result
         }
     }
 }
 
-#[derive(Default, Debug)]
+#[derive(Default, Debug, Clone)]
 pub struct Snapshot {
     pub shown: u64,
     pub displayed: Vec<u8>,
     pub confirmed: u64,
     pub saved: Vec<u8>,
 }
-#[derive(Default)]
+#[derive(Default, Clone)]
 struct Merge {
     state: Receiver,
     view: Snapshot,
@@ -158,7 +220,14 @@ struct Merge {
     stream: u64,
 }
 impl Merge {
+    #[cfg(test)]
     fn apply(&mut self, b: &[u8], fast: bool, tcp: bool) -> Result<(Change, Option<Vec<u8>>)> {
+        let mut candidate = self.clone();
+        let result = candidate.transition(b, fast, tcp)?;
+        *self = candidate;
+        Ok(result)
+    }
+    fn transition(&mut self, b: &[u8], fast: bool, tcp: bool) -> Result<(Change, Option<Vec<u8>>)> {
         let f = parse(b)?;
         let answer = match f.kind {
             Kind::Preview => Kind::Seen,
@@ -211,12 +280,14 @@ impl Merge {
 pub struct Subscriber {
     wire: Wire,
     merge: Merge,
+    ready: bool,
 }
 impl Subscriber {
     fn new(wire: Wire) -> Self {
         Self {
             wire,
             merge: Merge::default(),
+            ready: true,
         }
     }
     pub fn snapshot(&self) -> &Snapshot {
@@ -224,15 +295,34 @@ impl Subscriber {
     }
     /// Consume duplicates internally. None means the peer closed the session.
     pub async fn receive(&mut self) -> Result<Option<Change>> {
-        while let Some((b, fast)) = self.wire.next().await? {
-            let (change, ack) = self.merge.apply(&b, fast, self.wire.is_tcp())?;
+        self.receive_validated(|_| Ok(())).await
+    }
+    /// Validate each candidate before installation and receipt. A rejection
+    /// terminates the session. The callback must be synchronous and bounded.
+    pub async fn receive_validated<F>(&mut self, mut validate: F) -> Result<Option<Change>>
+    where
+        F: FnMut(&Snapshot) -> Result<()>,
+    {
+        ensure!(self.ready, "closed subscriber");
+        self.ready = false;
+        let mut op = self.wire.operation();
+        while let Some((b, fast)) = op.wire.next().await? {
+            let mut candidate = self.merge.clone();
+            let (change, ack) = candidate.transition(&b, fast, op.wire.is_tcp())?;
+            if change != Change::Ignore {
+                validate(&candidate.view).context(Rejected)?;
+            }
+            self.merge = candidate;
             if let Some(a) = ack {
-                self.wire.send(a, fast).await?
+                op.wire.send(a, fast).await?;
             }
             if change != Change::Ignore {
+                op.complete = true;
+                self.ready = true;
                 return Ok(Some(change));
             }
         }
+        op.complete = true;
         Ok(None)
     }
 }

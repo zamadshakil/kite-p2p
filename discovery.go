@@ -1,6 +1,7 @@
 package kite
 
 import (
+	"bytes"
 	"context"
 	"crypto/mldsa"
 	"crypto/rand"
@@ -8,11 +9,14 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"github.com/zamadshakil/kite-p2p/internal/session"
+	"io"
 	"net"
 	"net/netip"
 	"strconv"
 	"sync"
 	"time"
+	"unicode/utf8"
 
 	"github.com/pion/ice/v4"
 	"github.com/pion/stun/v4"
@@ -29,10 +33,19 @@ type Route struct {
 	network            transport.Net // In-memory test network, nil on real routes.
 }
 
+// String redacts credentials, including when logged with fmt.
+func (r Route) String() string   { return "Kite route (" + r.kind().String() + ", credentials hidden)" }
+func (r Route) GoString() string { return r.String() }
+
 const signalSize = 8192
 const inviteLife = 2 * time.Minute
 
-var errInvite = errors.New("invalid, expired or unauthorized Kite invitation")
+// ErrInvitation means the signed invitation or its proposed route was rejected.
+var ErrInvitation = errors.New("invalid, expired or unauthorized Kite invitation")
+var errInvite = ErrInvitation
+
+const clockAllowance = 30 * time.Second
+
 var domain = &mldsa.Options{Context: "kite-lab/2 ice invitation v1"}
 
 type invitation struct {
@@ -41,16 +54,46 @@ type invitation struct {
 	User, Password, Candidate string
 }
 
+// Require exactly the seven case-sensitive keys, once each. Decode only
+// after signature validation. JSON object ordering is insignificant.
+func parseInvitation(b []byte, dst *invitation) bool {
+	if !utf8.Valid(b) {
+		return false
+	}
+	d := json.NewDecoder(bytes.NewReader(b))
+	if v, e := d.Token(); e != nil || v != json.Delim('{') {
+		return false
+	}
+	fields := map[string]any{"From": &dst.From, "To": &dst.To, "Challenge": &dst.Challenge, "Expires": &dst.Expires, "User": &dst.User, "Password": &dst.Password, "Candidate": &dst.Candidate}
+	for d.More() {
+		k, e := d.Token()
+		name, ok := k.(string)
+		f := fields[name]
+		if e != nil || !ok || f == nil {
+			return false
+		}
+		var raw json.RawMessage
+		if d.Decode(&raw) != nil || bytes.Equal(raw, []byte("null")) || json.Unmarshal(raw, f) != nil {
+			return false
+		}
+		delete(fields, name)
+	}
+	if v, e := d.Token(); e != nil || v != json.Delim('}') {
+		return false
+	}
+	return len(fields) == 0 && d.Decode(new(any)) == io.EOF
+}
+
 // No untrusted input is decoded before verifying its length and signature.
 // An answer signs the digest of the exact offer, including its ICE credentials.
 func (p *Peer) sign(i invitation) ([]byte, error) {
-	i.From, i.To = fingerprint(p.me.leaf), fingerprint(p.other)
+	i.From, i.To = session.Fingerprint(p.me.Leaf), session.Fingerprint(p.other)
 	i.Expires = time.Now().Add(inviteLife).Unix()
 	b, e := json.Marshal(i)
 	if e != nil {
 		return nil, e
 	}
-	sig, e := p.me.pair.PrivateKey.(*mldsa.PrivateKey).Sign(rand.Reader, b, domain)
+	sig, e := p.me.Pair.PrivateKey.(*mldsa.PrivateKey).Sign(rand.Reader, b, domain)
 	if e != nil {
 		return nil, e
 	}
@@ -61,14 +104,17 @@ func (p *Peer) sign(i invitation) ([]byte, error) {
 }
 func (p *Peer) verify(b []byte, challenge string, route Route) (invitation, ice.Candidate, error) {
 	var i invitation
+	if p == nil || p.other == nil || p.me.Leaf == nil {
+		return i, nil, ErrPeer
+	}
 	const n = mldsa.MLDSA44SignatureSize
 	if len(b) <= n || len(b) > signalSize || mldsa.Verify(p.other.PublicKey.(*mldsa.PublicKey), b[n:], b[:n], domain) != nil {
 		return i, nil, errInvite
 	}
 	now := time.Now()
-	if json.Unmarshal(b[n:], &i) != nil || i.From != fingerprint(p.other) || i.To != fingerprint(p.me.leaf) || i.Challenge != challenge ||
-		i.Expires <= now.Unix() || i.Expires > now.Add(inviteLife).Unix() || now.Before(p.other.NotBefore) || now.After(p.other.NotAfter) ||
-		now.Before(p.me.leaf.NotBefore) || now.After(p.me.leaf.NotAfter) || len(i.User) < 4 || len(i.User) > 256 || len(i.Password) < 22 || len(i.Password) > 256 || len(i.Candidate) > 512 {
+	if !parseInvitation(b[n:], &i) || i.From != session.Fingerprint(p.other) || i.To != session.Fingerprint(p.me.Leaf) || i.Challenge != challenge ||
+		i.Expires <= now.Unix() || i.Expires > now.Add(inviteLife+clockAllowance).Unix() || now.Before(p.other.NotBefore) || now.After(p.other.NotAfter) ||
+		now.Before(p.me.Leaf.NotBefore) || now.After(p.me.Leaf.NotAfter) || len(i.User) < 4 || len(i.User) > 256 || len(i.Password) < 22 || len(i.Password) > 256 || len(i.Candidate) > 512 {
 		return i, nil, errInvite
 	}
 	c, e := ice.UnmarshalCandidate(i.Candidate)
@@ -124,22 +170,32 @@ type Pending struct {
 	route     Route
 	agent     *ice.Agent
 	challenge string
+	cleanup   *time.Timer
 	expires   time.Time
 	mu        sync.Mutex
 }
 
-func (p *Pending) Close() {
+// Close releases any unclaimed offer. Expiry also closes it automatically.
+func (p *Pending) Close() error {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	if p.agent != nil {
-		p.agent.Close()
+		a := p.agent
 		p.agent = nil
+		if p.cleanup != nil {
+			p.cleanup.Stop()
+		}
+		return a.Close()
 	}
+	return nil
 }
 func (p *Pending) claim() (*ice.Agent, error) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	a := p.agent
+	if p.cleanup != nil {
+		p.cleanup.Stop()
+	}
 	p.agent = nil
 	if a == nil {
 		return nil, errInvite
@@ -151,7 +207,10 @@ func digest(b []byte) string {
 	return hex.EncodeToString(d[:])
 }
 func (p *Peer) gather(ctx context.Context, r Route, challenge string) (*Pending, []byte, error) {
-	if p.tcp || p.client.NextProtos[0] != alpn {
+	if p == nil || p.client == nil {
+		return nil, nil, ErrPeer
+	}
+	if p.tcp || p.client.NextProtos[0] != session.Alpn {
 		return nil, nil, errors.New("discovery requires QUIC mode")
 	}
 	opts, e := r.options()
@@ -201,9 +260,13 @@ func (p *Peer) gather(ctx context.Context, r Route, challenge string) (*Pending,
 	}
 	ok = true
 	job.challenge = digest(b)
+	job.mu.Lock()
+	job.cleanup = time.AfterFunc(time.Until(job.expires), func() { job.Close() })
+	job.mu.Unlock()
 	return job, b, nil
 }
 
+// Offer gathers one local candidate and returns its signed envelope. Send it privately.
 func (p *Peer) Offer(ctx context.Context, r Route) (*Pending, []byte, error) {
 	return p.gather(ctx, r, "")
 }
@@ -258,7 +321,18 @@ func selectPair(ctx context.Context, a *ice.Agent, remote ice.Candidate, i invit
 	return &icePacket{c, local, other}, nil
 }
 
+// Dial verifies the answer before consuming the offer. Invalid input leaves it usable.
 func (o *Pending) Dial(ctx context.Context, answer []byte) (*Writer, error) {
+	if o == nil || o.peer == nil || !time.Now().Before(o.expires) {
+		return nil, errInvite
+	}
+	i, c, e := o.peer.verify(answer, o.challenge, o.route)
+	if e != nil {
+		return nil, e
+	}
+	if e = ctx.Err(); e != nil {
+		return nil, e
+	}
 	a, e := o.claim()
 	if e != nil {
 		return nil, e
@@ -269,13 +343,6 @@ func (o *Pending) Dial(ctx context.Context, answer []byte) (*Writer, error) {
 			a.Close()
 		}
 	}()
-	if !time.Now().Before(o.expires) {
-		return nil, errInvite
-	}
-	i, c, e := o.peer.verify(answer, o.challenge, o.route)
-	if e != nil {
-		return nil, e
-	}
 	sock, e := selectPair(ctx, a, c, i, true)
 	if e != nil {
 		return nil, e
@@ -316,19 +383,19 @@ func (p *Peer) Answer(ctx context.Context, r Route, offer []byte, send func([]by
 		a.Close()
 		return nil, e
 	}
-	srv, e := listenAt("", p.server, false, sock)
+	srv, e := session.ListenAt("", p.server, false, sock)
 	if e != nil {
 		a.Close()
 		return nil, e
 	}
 	ctx, cancel := context.WithTimeout(ctx, 8*time.Second)
 	defer cancel()
-	l, e := srv.accept(ctx)
+	l, e := srv.Accept(ctx)
 	if e != nil {
-		srv.close()
+		srv.Close()
 		return nil, e
 	}
-	return &Reader{l: l, release: srv.close}, nil
+	return &Reader{l: l, release: srv.Close}, nil
 }
 
 type recentOffers struct {

@@ -19,7 +19,7 @@ One trial sends a confirmed primer, 18 previews and one final position. A gate d
 | Linux · matched QUIC datagrams | 96/120 | — | — | 240 |
 | Linux · matched WireGuard UDP | 96/120 | — | — | 240 |
 
-[Windows observations](../results/v02/recovery.csv) · [Linux observations](../results/v02/hosted/recovery.csv) · [Harness](../bench.go) · [Timer](extensions.md#receipt-timer)
+[Windows observations](../results/v02/recovery.csv) · [Linux observations](../results/v02/hosted/recovery.csv) · [Harness](../internal/lab/bench.go) · [Timer](extensions.md#receipt-timer)
 
 The new timer used 58 fewer optional copies across 240 trials, a reduction of 11.1% against 523. Both timer policies and the stream-only policy delivered every final position in this sample. The new timer improved the aggregate p95 and increased the median relative to the old timer on both hosts. The 75 ms cut with 10 ms delay each way illustrates a regression. On Linux, the previous timer took 89.10 ms, the stream took 90.69 ms and Kite 0.2 took 111.12 ms. At 60 ms with 5 ms each way, the new timer took 87.19 ms and the previous timer took 108.27 ms. No policy wins every condition.
 
@@ -36,7 +36,7 @@ The writer sends a 64-byte commit and waits for its first receipt. It measures t
 | [Windows](../results/v02/handshakes.csv) | 9.82 ms | 4.54 ms | 19,185.5 | 5,756 |
 | [Linux](../results/v02/hosted/handshakes.csv) | 1.98 ms | 0.88 ms | 19,166.5 | 5,743.5 |
 
-The median byte reduction rounds to 70% per host. Both connections negotiate X25519MLKEM768. The second authenticates with the existing TLS secret. Initial contact still requires full certificate authentication. These are local elapsed times. They establish neither a reduction in protocol round trips nor a WAN latency guarantee. See [ticket handling](extensions.md#reconnect-profile) and [measurement code](../study.go).
+The median byte reduction rounds to 70% per host. Both connections negotiate X25519MLKEM768. The second authenticates with the existing TLS secret. Initial contact still requires full certificate authentication. These are local elapsed times. They establish neither a reduction in protocol round trips nor a WAN latency guarantee. See [ticket handling](extensions.md#reconnect-profile) and [measurement code](../internal/lab/study.go).
 
 ## Across processes, providers and kernels
 

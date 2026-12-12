@@ -2,12 +2,12 @@ package main
 
 import (
 	"fmt"
-	kite "github.com/zamadshakil/kite-p2p"
+	"github.com/zamadshakil/kite-p2p/internal/lab"
 	"os"
 )
 
 func main() {
-	if err := kite.Run(os.Args[1:]); err != nil {
+	if err := lab.Run(os.Args[1:]); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}

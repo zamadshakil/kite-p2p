@@ -5,7 +5,7 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -18,15 +18,21 @@ jobs:
           python-version: "3.11"
       - name: Verify Rust core and embedded module
         run: |
-          rustup toolchain install 1.98.0 --profile minimal --target wasm32-unknown-unknown
+          rustup toolchain install 1.98.0 --profile minimal --component clippy,rustfmt --target wasm32-unknown-unknown
           cargo +1.98.0 test --locked
           cargo +1.98.0 run --locked --example state
-          cargo +1.98.0 build --locked --release --target wasm32-unknown-unknown
-          cp target/wasm32-unknown-unknown/release/kite_state.wasm lab/
+          RUSTFLAGS="--remap-path-prefix=$PWD=." cargo +1.98.0 build --locked --release --target wasm32-unknown-unknown
+          cmp target/wasm32-unknown-unknown/release/kite_state.wasm internal/session/kite_state.wasm
+          for manifest in Cargo.toml native/Cargo.toml; do
+            cargo +1.98.0 fmt --manifest-path "$manifest" --check
+            cargo +1.98.0 clippy --locked --manifest-path "$manifest" --all-targets
+          done
       - name: Verify endpoints
         run: |
           go mod verify
           go vet ./...
+          go list -deps . > /tmp/sdk-deps
+          if grep -E 'gvisor|wireguard|kite-p2p/(internal/lab|lab|results)' /tmp/sdk-deps; then exit 1; fi
           go test -count=1 -timeout 90s ./...
           go build -trimpath -o /tmp/kite ./cmd/kite
       - name: Native Rust and interoperability
@@ -35,11 +41,94 @@ jobs:
           cargo +1.98.0 build --locked --manifest-path native/Cargo.toml
           python lab/hosts/interop.py /tmp/kite native/target/debug/kite-native
           python lab/hosts/peers.py /tmp/kite /tmp/mixed.csv native/target/debug/kite-native
-          python lab/hosts/invitations.py /tmp/kite
-          go test -race -timeout 120s -run 'TestDiscovery|TestTwoVirtualNATs|TestPeerAPI|TestReconnect|TestRecoveryReceipt' .
+          python lab/hosts/invitations.py /tmp/kite native/target/debug/kite-native
+          KITE_NATIVE="$PWD/native/target/debug/kite-native" go test -race -timeout 180s -count=1 ./...
+          go test -run '^
       - name: Recompute archived measurements
         run: |
           python lab/analyze.py
           python lab/sweep.py
           python lab/study.py
           git diff --exit-code --ignore-space-at-eol -- results
+ -fuzz '^FuzzDecode
+      - name: Recompute archived measurements
+        run: |
+          python lab/analyze.py
+          python lab/sweep.py
+          python lab/study.py
+          git diff --exit-code --ignore-space-at-eol -- results
+ -fuzztime=10s .
+          go test -run '^
+      - name: Recompute archived measurements
+        run: |
+          python lab/analyze.py
+          python lab/sweep.py
+          python lab/study.py
+          git diff --exit-code --ignore-space-at-eol -- results
+ -fuzz '^FuzzReadFrame
+      - name: Recompute archived measurements
+        run: |
+          python lab/analyze.py
+          python lab/sweep.py
+          python lab/study.py
+          git diff --exit-code --ignore-space-at-eol -- results
+ -fuzztime=10s .
+      - name: Recompute archived measurements
+        run: |
+          python lab/analyze.py
+          python lab/sweep.py
+          python lab/study.py
+          git diff --exit-code --ignore-space-at-eol -- results
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Exercise Windows timing and private file creation
+        run: |
+          go test -count=1 -timeout 120s ./...
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          go build -trimpath -o kite.exe ./cmd/kite
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          .\kite.exe identity "$env:RUNNER_TEMP\peer"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $acl = Get-Acl "$env:RUNNER_TEMP\peer.key"
+          if (!$acl.AreAccessRulesProtected -or $acl.Access.Count -ne 1) { throw 'key ACL' }
+  dependencies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Go vulnerability check
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
+      - name: Rust advisory checks
+        if: success() || failure()
+        run: |
+          cargo install --locked cargo-audit --version 0.23.0
+          cargo audit
+          cargo audit --file native/Cargo.lock
+          cargo audit --file native/fuzz/Cargo.lock
+  fuzz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Bound parser and state fuzzing
+        run: |
+          rustup toolchain install nightly --profile minimal
+          cargo install --locked cargo-fuzz --version 0.13.2
+          cd native
+          cargo +nightly fuzz run frame -- -max_total_time=20 -max_len=912

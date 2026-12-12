@@ -37,10 +37,15 @@ def exercise(reader, writer, tcp):
         )
         try:
             assert "Listening" in srv.stdout.readline()
+            # A failed TLS handshake must release its slot. A valid client
+            # must also be able to connect while one slot is still idle.
+            if tcp:
+                with socket.create_connection(("127.0.0.1", port), timeout=2):
+                    pass
             run = sp.run(
                 [writer, "send", *args],
                 cwd=cwd,
-                input="~drag\nplaced\n~next\n" + "x" * 900 + "\n/quit\n",
+                input="\n~\n" + "x" * 901 + "\n~drag\nplaced\n~next\n" + "x" * 900 + "\n/quit\n",
                 capture_output=True,
                 text=True,
                 timeout=12,

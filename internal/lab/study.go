@@ -1,9 +1,10 @@
-package kite
+package lab
 
 import (
 	"context"
 	"crypto/tls"
 	"errors"
+	"github.com/zamadshakil/kite-p2p/internal/session"
 	"os"
 	"time"
 )
@@ -14,7 +15,7 @@ func study(dir string) error {
 	if e := os.Mkdir(dir, 0755); e != nil {
 		return e
 	}
-	if e := initEngine(); e != nil {
+	if e := session.InitEngine(); e != nil {
 		return e
 	}
 	r, e := newRunner()
@@ -63,7 +64,7 @@ func (r *runner) setupStudy(ctx context.Context, pairs int) (table, error) {
 				return nil, ctx.Err()
 			}
 			cached := (i+j)%2 == 0
-			c, s := profile(a, b.leaf, false, false, cached), profile(b, a.leaf, true, false, cached)
+			c, s := session.Profile(a, b.Leaf, false, false, cached), session.Profile(b, a.Leaf, true, false, cached)
 			if cached {
 				if e := handSample(c, s, 0, nil); e != nil {
 					return nil, e
@@ -83,16 +84,16 @@ func handSample(c, s *tls.Config, i int, out *table) error {
 		return e
 	}
 	defer f.close()
-	go consume(f.b, false, new(receiver), nil)
-	_, _, e = exchange(f.a, record{commit, 1, make([]byte, 64)}, false, 2*time.Second)
-	elapsed := tickNS() - f.start
+	go session.Consume(f.b, false, new(session.Receiver), nil)
+	_, _, e = session.Exchange(f.a, session.Record{Kind: session.Commit, Seq: 1, Body: make([]byte, 64)}, false, 2*time.Second)
+	elapsed := session.TickNS() - f.start
 	total := f.ab.bytes.Load() + f.ba.bytes.Load()
 	count := f.ab.packets.Load() + f.ba.packets.Load()
 	if e != nil {
 		return e
 	}
-	cs := f.a.secure
-	if cs.DidResume != f.b.secure.DidResume || cs.CurveID != tls.X25519MLKEM768 {
+	cs := f.a.Secure
+	if cs.DidResume != f.b.Secure.DidResume || cs.CurveID != tls.X25519MLKEM768 {
 		return errors.New("unexpected handshake state")
 	}
 	if out != nil {

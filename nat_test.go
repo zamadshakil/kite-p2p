@@ -58,7 +58,7 @@ func TestTwoVirtualNATs(t *testing.T) {
 	r, e := newRunner()
 	must(e)
 	a, b := r.pq[0], r.pq[1]
-	writer, reader := paired(a, b.leaf, QUIC), paired(b, a.leaf, QUIC)
+	writer, reader := paired(a, b.Leaf, QUIC), paired(b, a.Leaf, QUIC)
 	ctx, cancel := context.WithTimeout(t.Context(), 15*time.Second)
 	defer cancel()
 	pending, offer, e := writer.Offer(ctx, left)

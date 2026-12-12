@@ -38,7 +38,7 @@ Look for `X25519MLKEM768`, `ML-DSA-44` and `kite-lab/2` on both sides. The recei
 kite-state = { path = "../kite-p2p" }
 ```
 
-For a pinned remote build use `kite-state = { git = "https://github.com/zamadshakil/kite-p2p", tag = "v0.1.0" }` instead. `Frame::parse` borrows bytes. Allocate a buffer of `MAX_RECORD` for encoding. The host authenticates and serializes inbound events, implements [copy merging](../repair.go), validates its object schema, calls `Receiver::accept` and owns the values. Act on `Show`, `SaveOnly`, `ShowAndSave` or `Ignore`. Issue a receipt only after successful application. A host failure must end the session. Rust supplies the codec and transitions, not a standalone network stack.
+For a pinned remote build use `kite-state = { git = "https://github.com/zamadshakil/kite-p2p", tag = "v0.1.0" }` instead. `Frame::parse` borrows bytes. Allocate a buffer of `MAX_RECORD` for encoding. The host authenticates and serializes inbound events, implements [copy merging](../internal/session/repair.go), validates its object schema, calls `Receiver::accept` and owns the values. Act on `Show`, `SaveOnly`, `ShowAndSave` or `Ignore`. Issue a receipt only after successful application. A host failure must end the session. Rust supplies the codec and transitions, not a standalone network stack.
 
 **Go.** The [independent writer](../examples/tlswriter/writer.go) uses only the Go standard library. It constructs and checks raw headers independently of the server and Rust core. Build it from the repository, then run it from the scratch directory against the reader above started with `-tcp`.
 

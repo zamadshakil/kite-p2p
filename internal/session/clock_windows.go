@@ -1,4 +1,4 @@
-package kite
+package session
 
 import (
 	"golang.org/x/sys/windows"
@@ -17,7 +17,7 @@ func readCounter(p *windows.LazyProc) int64 {
 	}
 	return v
 }
-func tickNS() int64 {
+func TickNS() int64 {
 	v := readCounter(qpc)
 	return (v/frequency)*1e9 + (v%frequency)*1e9/frequency
 }

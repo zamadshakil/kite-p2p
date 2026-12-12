@@ -1,4 +1,9 @@
-use std::{fs::OpenOptions, io::Write, path::Path, sync::Arc};
+use std::{
+    fs::OpenOptions,
+    io::Write,
+    path::Path,
+    sync::{Arc, OnceLock},
+};
 
 use ::aws_lc_rs::signature::{UnparsedPublicKey, ML_DSA_44};
 use anyhow::{ensure, Context, Result};
@@ -16,9 +21,41 @@ use x509_parser::prelude::{FromDer, X509Certificate};
 
 pub(crate) const NAME: &str = "peer.kite.invalid";
 pub(crate) const ALPN: &[u8] = b"kite-lab/2";
+pub(crate) const RECONNECT: &[u8] = b"kite-lab/2r";
 const OID: &str = "2.16.840.1.101.3.4.3.17";
 
+#[cfg(windows)]
+fn private_acl(path: &str) -> Result<()> {
+    use std::process::Command;
+    let system = std::path::PathBuf::from(
+        std::env::var_os("SystemRoot").context("Windows system directory")?,
+    )
+    .join("System32");
+    let out = Command::new(system.join("whoami.exe"))
+        .args(["/user", "/fo", "csv", "/nh"])
+        .output()?;
+    let value = String::from_utf8_lossy(&out.stdout);
+    let sid = value
+        .trim()
+        .rsplit(',')
+        .next()
+        .unwrap_or("")
+        .trim_matches('"');
+    ensure!(
+        out.status.success()
+            && sid.starts_with("S-1-")
+            && sid[2..].bytes().all(|c| c.is_ascii_digit() || c == b'-'),
+        "Windows owner SID"
+    );
+    let result = Command::new(system.join("icacls.exe"))
+        .arg(std::path::absolute(path)?)
+        .args(["/inheritance:r", "/grant:r", &format!("*{sid}:(F)")])
+        .output()?;
+    ensure!(result.status.success(), "cannot restrict key access");
+    Ok(())
+}
 fn save(path: &str, pem: String) -> Result<()> {
+    let pem = zeroize::Zeroizing::new(pem);
     let mut opts = OpenOptions::new();
     opts.write(true).create_new(true);
     #[cfg(unix)]
@@ -26,8 +63,19 @@ fn save(path: &str, pem: String) -> Result<()> {
         use std::os::unix::fs::OpenOptionsExt;
         opts.mode(0o600);
     }
-    opts.open(path)?.write_all(pem.as_bytes())?;
-    Ok(())
+    let mut f = opts.open(path)?;
+    let result = (|| -> Result<()> {
+        #[cfg(windows)]
+        private_acl(path)?;
+        f.write_all(pem.as_bytes())?;
+        f.sync_all()?;
+        Ok(())
+    })();
+    drop(f);
+    if result.is_err() {
+        let _ = std::fs::remove_file(path);
+    }
+    result
 }
 
 /// Generate a 30-day ML-DSA-44 identity. Returns the SHA-256 certificate pin.
@@ -35,6 +83,11 @@ fn save(path: &str, pem: String) -> Result<()> {
 pub fn generate(prefix: &str) -> Result<String> {
     let key = KeyPair::generate_for(&PKCS_ML_DSA_44)?;
     let mut p = CertificateParams::new(vec![NAME.to_owned()])?;
+    p.is_ca = rcgen::IsCa::ExplicitNoCa;
+    let mut serial = [0; 16];
+    ::aws_lc_rs::rand::fill(&mut serial).map_err(|_| anyhow::anyhow!("random serial"))?;
+    serial[0] = (serial[0] & 0x7f) | 1;
+    p.serial_number = Some(rcgen::SerialNumber::from_slice(&serial));
     p.distinguished_name = DistinguishedName::new();
     p.distinguished_name.push(DnType::CommonName, NAME);
     let now = time::OffsetDateTime::now_utc();
@@ -51,8 +104,12 @@ pub fn generate(prefix: &str) -> Result<String> {
         !Path::new(&cert_path).exists(),
         "certificate already exists"
     );
-    save(&format!("{prefix}.key"), key.serialize_pem())?;
-    save(&cert_path, cert.pem())?;
+    let key_path = format!("{prefix}.key");
+    save(&key_path, key.serialize_pem())?;
+    if let Err(err) = save(&cert_path, cert.pem()) {
+        let _ = std::fs::remove_file(key_path);
+        return Err(err);
+    }
     Ok(format!("{:x}", Sha256::digest(cert.der())))
 }
 
@@ -75,19 +132,25 @@ fn validate(der: &[u8]) -> Result<Vec<u8>> {
             "require ML-DSA-44"
         );
     }
+    ensure!(!c.is_ca(), "CA certificates are forbidden");
     let eku = c.extended_key_usage()?.context("missing EKU")?.value;
     ensure!(
         eku.server_auth
             && eku.client_auth
-            && c.key_usage()?.is_some_and(|k| k.value.digital_signature()),
+            && !eku.any
+            && !eku.code_signing
+            && !eku.email_protection
+            && !eku.time_stamping
+            && !eku.ocsp_signing
+            && eku.other.is_empty()
+            && c.key_usage()?.is_some_and(|k| k.value.flags == 1),
         "wrong key usage"
     );
     ensure!(
-        c.subject_alternative_name()?.is_some_and(|ns| ns
-            .value
-            .general_names
-            .iter()
-            .any(|n| matches!(n, x509_parser::extensions::GeneralName::DNSName(NAME)))),
+        c.subject_alternative_name()?.is_some_and(|ns| matches!(
+            ns.value.general_names.as_slice(),
+            [x509_parser::extensions::GeneralName::DNSName(NAME)]
+        )),
         "missing Kite name"
     );
     let public = c.public_key().subject_public_key.data.as_ref();
@@ -99,9 +162,12 @@ fn validate(der: &[u8]) -> Result<Vec<u8>> {
 
 /// Immutable credentials for exactly one local and one approved peer identity.
 pub struct Credentials {
-    local: CertificateDer<'static>,
-    key: PrivateKeyDer<'static>,
-    peer: CertificateDer<'static>,
+    pub(crate) local: CertificateDer<'static>,
+    pub(crate) key: PrivateKeyDer<'static>,
+    pub(crate) seen: std::sync::Mutex<std::collections::HashMap<String, u64>>,
+    resume: OnceLock<ClientConfig>,
+    cache: crate::tickets::Cache,
+    pub(crate) peer: CertificateDer<'static>,
 }
 impl Credentials {
     pub fn load(prefix: &str, peer: impl AsRef<Path>, pin: &str) -> Result<Self> {
@@ -116,7 +182,19 @@ impl Credentials {
             validate(&local)? != validate(&peer)?,
             "identities must differ"
         );
-        Ok(Self { local, key, peer })
+        Ok(Self {
+            local,
+            key,
+            peer,
+            seen: Default::default(),
+            resume: OnceLock::new(),
+            cache: Default::default(),
+        })
+    }
+    pub(crate) fn valid_now(&self) -> Result<()> {
+        validate(&self.local)?;
+        validate(&self.peer)?;
+        Ok(())
     }
     fn roots(&self) -> Result<RootCertStore> {
         let mut roots = RootCertStore::empty();
@@ -127,26 +205,38 @@ impl Credentials {
         &self,
         certs: Option<&[CertificateDer<'_>]>,
         proto: Option<&[u8]>,
+        resume: bool,
     ) -> Result<()> {
         ensure!(
-            proto == Some(ALPN) && certs == Some(std::slice::from_ref(&self.peer)),
+            proto == Some(if resume { RECONNECT } else { ALPN })
+                && certs == Some(std::slice::from_ref(&self.peer)),
             "peer or ALPN mismatch"
         );
         validate(&self.local)?;
         validate(&self.peer)?;
         Ok(())
     }
-    pub(crate) fn client(&self) -> Result<ClientConfig> {
+    pub(crate) fn client(&self, resume: bool) -> Result<ClientConfig> {
+        if resume {
+            if let Some(c) = self.resume.get() {
+                return Ok(c.clone());
+            }
+        }
         let mut cfg = ClientConfig::builder_with_provider(provider())
             .with_protocol_versions(&[&rustls::version::TLS13])?
             .with_root_certificates(self.roots()?)
             .with_client_auth_cert(vec![self.local.clone()], self.key.clone_key())?;
+        cfg.enable_early_data = false;
+        if resume {
+            cfg.alpn_protocols = vec![RECONNECT.to_vec()];
+            cfg.resumption = rustls::client::Resumption::in_memory_sessions(1);
+            return Ok(self.resume.get_or_init(|| cfg).clone());
+        }
         cfg.alpn_protocols = vec![ALPN.to_vec()];
         cfg.resumption = rustls::client::Resumption::disabled();
-        cfg.enable_early_data = false;
         Ok(cfg)
     }
-    pub(crate) fn server(&self) -> Result<ServerConfig> {
+    pub(crate) fn server(&self, resume: bool) -> Result<ServerConfig> {
         let verify = rustls::server::WebPkiClientVerifier::builder_with_provider(
             Arc::new(self.roots()?),
             provider(),
@@ -157,7 +247,11 @@ impl Credentials {
             .with_client_cert_verifier(verify)
             .with_single_cert(vec![self.local.clone()], self.key.clone_key())?;
         cfg.alpn_protocols = vec![ALPN.to_vec()];
-        cfg.send_tls13_tickets = 0;
+        cfg.send_tls13_tickets = usize::from(resume);
+        if resume {
+            cfg.alpn_protocols = vec![RECONNECT.to_vec()];
+            cfg.session_storage = self.cache.handshake();
+        }
         cfg.max_early_data_size = 0;
         Ok(cfg)
     }
@@ -165,5 +259,18 @@ impl Credentials {
 fn provider() -> Arc<rustls::crypto::CryptoProvider> {
     let mut provider = aws_lc_rs::default_provider();
     provider.kx_groups = vec![aws_lc_rs::kx_group::X25519MLKEM768];
+    static ALG: OnceLock<rustls::crypto::WebPkiSupportedAlgorithms> = OnceLock::new();
+    provider.signature_verification_algorithms = *ALG.get_or_init(|| {
+        let entry = *provider
+            .signature_verification_algorithms
+            .mapping
+            .iter()
+            .find(|(scheme, _)| *scheme == rustls::SignatureScheme::ML_DSA_44)
+            .expect("ML-DSA-44 required");
+        rustls::crypto::WebPkiSupportedAlgorithms {
+            all: entry.1,
+            mapping: Box::leak(Box::new([entry])),
+        }
+    });
     Arc::new(provider)
 }

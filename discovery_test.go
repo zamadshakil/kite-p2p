@@ -40,7 +40,7 @@ func TestDiscovery(t *testing.T) {
 		t.Fatal(e)
 	}
 	a, b := r.pq[0], r.pq[1]
-	alice, bob := paired(a, b.leaf, QUIC), paired(b, a.leaf, QUIC)
+	alice, bob := paired(a, b.Leaf, QUIC), paired(b, a.Leaf, QUIC)
 	for _, relay := range []bool{false, true} {
 		name := "direct"
 		if relay {
@@ -76,9 +76,17 @@ func TestDiscovery(t *testing.T) {
 			}
 			i.Expires = time.Now().Add(-time.Second).Unix()
 			content, _ := json.Marshal(i)
-			sig, _ := a.pair.PrivateKey.(*mldsa.PrivateKey).Sign(rand.Reader, content, domain)
+			sig, _ := a.Pair.PrivateKey.(*mldsa.PrivateKey).Sign(rand.Reader, content, domain)
 			if _, _, e = bob.verify(append(sig, content...), "", route); e == nil {
 				t.Fatal("expired offer")
+			}
+			for _, seconds := range []int{140, 160} {
+				i.Expires = time.Now().Unix() + int64(seconds)
+				content, _ = json.Marshal(i)
+				sig, _ = a.Pair.PrivateKey.(*mldsa.PrivateKey).Sign(rand.Reader, content, domain)
+				if _, _, err := bob.verify(append(sig, content...), "", route); (err == nil) != (seconds == 140) {
+					t.Fatal("wrong skew policy", seconds, err)
+				}
 			}
 			answer := make(chan []byte, 1)
 			done := make(chan error, 1)
@@ -100,6 +108,9 @@ func TestDiscovery(t *testing.T) {
 			}
 			if _, _, e = alice.verify(response, "different", route); e == nil {
 				t.Fatal("unbound response")
+			}
+			if _, err := pending.Dial(ctx, corrupt); err == nil {
+				t.Fatal("unrelated answer")
 			}
 			w, e := pending.Dial(ctx, response)
 			if e != nil {

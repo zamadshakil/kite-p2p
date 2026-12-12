@@ -6,27 +6,19 @@
 
 ![Kite comparing delivery using an actual three-round trace](showcase/dashboard.png)
 
-## What changed in 0.2
+## What changed in 0.3
 
-* **Two implementations.** The [Rust client and server](native/src) exchange snapshots directly with the [Go SDK](sdk.go) over QUIC and TLS/TCP. They use different TLS providers. See the [integration walkthrough](docs/sdks.md).
-* **Reconnect measurements.** In 24 pairs per host, the optional Go ticket profile cut median UDP payload through the first confirmed snapshot by about 70% on Windows and hosted Linux. The first contact still requires full mutual authentication.
-* **Recovery tradeoff.** Across 240 scripted trials per policy, the current and previous timers both applied every final position within 450 ms. The new one sent 465 extra copies against 523 and improved p95 on both hosts. The pooled median on each host was slower. See the [methods, raw samples and limitations](docs/evaluation.md).
-* **Access by invitation.** Go supports signed ICE offers on an approved private route or a provisioned TURN relay. The [virtual NAT test](nat_test.go) runs without external servers.
+* **Check before confirming.** Go `ReceiveValidated` and Rust `receive_validated` let your application reject an invalid update. The previous snapshot stays intact. A failed commit can leave the writer unsure what arrived.
+* **Use either implementation.** Go and Rust can both exchange signed ICE invitations, use an approved UDP TURN relay and opt into short-lived QUIC session tickets. [Mixed-language tests](native_test.go) check actual TLS reuse and application behavior after a missing receipt.
+* **Import the SDK on its own.** The Go package no longer imports the lab, its charts, WireGuard or gVisor. Start with the [SDK guide](docs/sdks.md).
+
+## What the data supports
+
+In the [0.2 controlled study](docs/evaluation.md), reconnecting replaced the large ML-DSA certificate exchange with a TLS pre-shared key and fresh hybrid key exchange. The median UDP payload through the first receipt fell by about 70% on each host. **The round-trip count stays the same.** First contact still uses mutual certificates. No early data is permitted.
+
+The adaptive timer used fewer copies and improved pooled p95 in that study. Its pooled median was slower on both hosts. Treat hosted Linux as the primary series. See the [earlier Windows experiment](docs/benchmarks.md) for its specific workload, controls and timing limitations. No result establishes universal superiority or production safety.
 
 ![Recorded reconnect distributions with a live test control](showcase/reconnect.png)
-
-## Original 0.1 experiment
-
-In one Windows loopback study with **10 ms added each way**, a **24 ms** outbound interruption and 12 rounds per condition, these were the median receiver arrival times. A separate sweep used a **110 ms** interruption.
-
-| Policy | First fresh move, 24 ms cut | Final position, 24 ms cut | Saved within 450 ms, 110 ms cut |
-|---|---:|---:|---:|
-| Kite | 37.6 ms | 38.2 ms | 12/12 |
-| One QUIC stream | 59.7 ms | 78.7 ms | 12/12 |
-| QUIC datagrams with matched retries | 38.2 ms | 38.4 ms | 0/12 |
-| UDP inside WireGuard with matched retries | 38.3 ms | 39.3 ms | 0/12 |
-
-**Where it loses.** The plain stream delivered the final position sooner in the 75 ms cut. WireGuard had the smaller and faster cold exchange. Unreliable paths matched much of the movement benefit. The results compare application policies on one machine. [Methods, uncertainty and all nine controls and variants](docs/benchmarks.md).
 
 ## Run it
 
@@ -43,7 +35,7 @@ rustup target add wasm32-unknown-unknown
 cargo test --locked
 cargo run --locked --example state
 cargo build --locked --release --target wasm32-unknown-unknown
-Copy-Item target/wasm32-unknown-unknown/release/kite_state.wasm lab/kite_state.wasm
+Copy-Item target/wasm32-unknown-unknown/release/kite_state.wasm internal/session/kite_state.wasm
 go mod verify
 go vet ./...
 go test ./...
