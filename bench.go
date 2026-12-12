@@ -194,6 +194,7 @@ func disruption(r *runner, mode string, run int, lag time.Duration, repeat bool,
 	type arrival struct {
 		seq uint64
 		at  time.Time
+		ns  int64
 	}
 	events := make(chan arrival, 32)
 	errs := make(chan error, 1)
@@ -221,7 +222,7 @@ func disruption(r *runner, mode string, run int, lag time.Duration, repeat bool,
 				return
 			}
 			if ok {
-				events <- arrival{x.Seq, time.Now()}
+				events <- arrival{x.Seq, time.Now(), tickNS()}
 			}
 			if ack {
 				if e = f.b.send(record{Kind: x.Kind | reply, Seq: x.Seq}, p.fast); e != nil {
@@ -253,7 +254,7 @@ func disruption(r *runner, mode string, run int, lag time.Duration, repeat bool,
 			}
 			if a.Seq >= 2 && a.Seq <= 19 {
 				select {
-				case receipts <- arrival{a.Seq, time.Now()}:
+				case receipts <- arrival{a.Seq, time.Now(), tickNS()}:
 				default:
 				}
 			}
@@ -266,10 +267,12 @@ func disruption(r *runner, mode string, run int, lag time.Duration, repeat bool,
 		}
 	}()
 	var sent [21]time.Time
+	var sentNS [21]int64
 	t0 := time.Now()
 	f.ab.blackOut(off)
 	for seq := uint64(2); seq <= 19; seq++ {
 		sent[seq] = time.Now()
+		sentNS[seq] = tickNS()
 		if e = f.a.send(record{preview, seq, body}, fastLane(mode, preview)); e != nil {
 			return e
 		}
@@ -302,7 +305,7 @@ func disruption(r *runner, mode string, run int, lag time.Duration, repeat bool,
 	}
 	for len(receipts) > 0 {
 		a := <-receipts
-		f.a.timer.Observe(a.at.Sub(sent[a.seq]))
+		f.a.timer.Observe(time.Duration(a.ns - sentNS[a.seq]))
 	}
 	plan := f.a.timer.Plan()
 	reserve := f.a.timer.RTT()
@@ -312,6 +315,7 @@ func disruption(r *runner, mode string, run int, lag time.Duration, repeat bool,
 		reserve = 0
 	}
 	t1 := time.Now()
+	t1ns := tickNS()
 	f.ab.blackOut(off)
 	if e = f.a.send(record{commit, 20, body}, fastLane(mode, commit)); e != nil {
 		return e
@@ -358,8 +362,8 @@ wait:
 	for {
 		select {
 		case ev := <-events:
-			if ev.seq == 20 && ev.at.Sub(t1) <= 450*time.Millisecond {
-				final = ev.at.Sub(t1).Microseconds()
+			if ev.seq == 20 && time.Duration(ev.ns-t1ns) <= 450*time.Millisecond {
+				final = time.Duration(ev.ns - t1ns).Microseconds()
 				break wait
 			}
 		case e := <-errs:

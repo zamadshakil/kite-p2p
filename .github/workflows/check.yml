@@ -29,6 +29,12 @@ jobs:
           go vet ./...
           go test -count=1 -timeout 90s ./...
           go build -trimpath -o /tmp/kite ./cmd/kite
+      - name: Native Rust and interoperability
+        run: |
+          cargo +1.98.0 test --locked --manifest-path native/Cargo.toml
+          cargo +1.98.0 build --locked --manifest-path native/Cargo.toml
+          python lab/hosts/interop.py /tmp/kite native/target/debug/kite-native
+          go test -race -timeout 120s -run 'TestDiscovery|TestPeerAPI|TestReconnect|TestRecoveryReceipt' .
       - name: Recompute archived measurements
         run: |
           python lab/analyze.py

@@ -62,6 +62,7 @@ func exchangeContext(parent context.Context, l *link, r record, tcp bool, limit 
 		return record{}, false, e
 	}
 	start := time.Now()
+	startNS := tickNS()
 	if err := l.send(r, r.Kind == preview && !tcp); err != nil {
 		return record{}, false, err
 	}
@@ -110,7 +111,7 @@ func exchangeContext(parent context.Context, l *link, r record, tcp bool, limit 
 			return record{}, mirrored, malformed
 		}
 		if !mirrored {
-			l.timer.Observe(time.Since(start))
+			l.timer.Observe(time.Duration(tickNS() - startNS))
 		}
 		return ack, mirrored, nil
 	}

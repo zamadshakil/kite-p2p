@@ -1,0 +1,28 @@
+[package]
+name = "kite-net"
+version = "0.2.0"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/zamadshakil/kite-p2p"
+description = "Native Rust transport for the experimental Kite snapshot protocol"
+publish = false
+
+[[bin]]
+name = "kite-native"
+path = "src/main.rs"
+
+[dependencies]
+kite-state = { path = ".." }
+quinn = { version = "0.11.12", default-features = false, features = ["runtime-tokio", "rustls-aws-lc-rs"] }
+rustls = { version = "0.23.49", default-features = false, features = ["std", "aws_lc_rs"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "io-util", "io-std", "time", "net", "sync"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["aws_lc_rs"] }
+sha2 = "0.10"
+anyhow = "1"
+aws-lc-rs = "1.20"
+x509-parser = "0.18"
+rcgen = { version = "0.14.12", default-features = false, features = ["aws_lc_rs", "pem"] }
+time = "0.3"
+
+[profile.release]
+strip = true

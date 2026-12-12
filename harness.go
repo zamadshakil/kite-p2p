@@ -6,6 +6,7 @@ import (
 	"context"
 	"crypto/ecdh"
 	"crypto/rand"
+	"crypto/tls"
 	"errors"
 	"fmt"
 	"net"
@@ -277,6 +278,9 @@ func wgLink(c net.Conn) *link {
 }
 
 func tlsFixture(a, b identity, tcp, classic bool) (*fixture, error) {
+	return configuredFixture(tlsProfile(a, b.leaf, false, classic), tlsProfile(b, a.leaf, true, classic), tcp)
+}
+func configuredFixture(cfg, srvCfg *tls.Config, tcp bool) (*fixture, error) {
 	f := &fixture{}
 	var clientSock, serverSock net.PacketConn
 	var e error
@@ -291,8 +295,7 @@ func tlsFixture(a, b identity, tcp, classic bool) (*fixture, error) {
 			return nil, e
 		}
 	}
-	cfg := tlsProfile(a, b.leaf, false, classic)
-	srv, e := listenAt("127.0.0.1:0", tlsProfile(b, a.leaf, true, classic), tcp, serverSock)
+	srv, e := listenAt("127.0.0.1:0", srvCfg, tcp, serverSock)
 	if e != nil {
 		if clientSock != nil {
 			clientSock.Close()

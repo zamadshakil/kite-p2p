@@ -13,7 +13,7 @@ func TestSchedule(t *testing.T) {
 	for i := 0; i < 30; i++ {
 		x.Observe(20 * time.Millisecond)
 	}
-	if x.Plan()[0] != 22500*time.Microsecond {
+	if x.Plan()[0] != 25000*time.Microsecond {
 		t.Fatal(x)
 	}
 	x.Observe(60 * time.Millisecond)
@@ -29,7 +29,7 @@ func TestSchedule(t *testing.T) {
 	for i := 0; i < 60; i++ {
 		x.Observe(time.Millisecond)
 	}
-	if x.Plan() != [3]time.Duration{12 * time.Millisecond, 18 * time.Millisecond, 48 * time.Millisecond} {
+	if x.Plan() != [3]time.Duration{25 * time.Millisecond, 25 * time.Millisecond, 31250 * time.Microsecond} {
 		t.Fatal(x.Plan())
 	}
 }

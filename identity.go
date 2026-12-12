@@ -128,10 +128,16 @@ func readIDs(prefix, peerFile, pin string) (identity, *x509.Certificate, error) 
 // The only trust anchor is the provisioned peer leaf. Normal TLS verification
 // remains enabled in BOTH directions. VerifyConnection narrows it further.
 func tlsProfile(id identity, peer *x509.Certificate, server, classic bool) *tls.Config {
+	return profile(id, peer, server, classic, false)
+}
+func profile(id identity, peer *x509.Certificate, server, classic, resume bool) *tls.Config {
 	roots := x509.NewCertPool()
 	roots.AddCert(peer)
 	curve := tls.X25519MLKEM768
 	proto := alpn
+	if resume {
+		proto = resumeALPN
+	}
 	if classic {
 		curve = tls.X25519
 		proto = "baseline-lab/1"
@@ -147,11 +153,24 @@ func tlsProfile(id identity, peer *x509.Certificate, server, classic bool) *tls.
 		// Always present this pinned leaf, even when issuer-name matching changes.
 		cfg.GetClientCertificate = func(*tls.CertificateRequestInfo) (*tls.Certificate, error) { return &id.pair, nil }
 	}
+	if resume && !classic {
+		cfg.SessionTicketsDisabled = false
+		if server {
+			vault := new(ticketVault)
+			cfg.WrapSession, cfg.UnwrapSession = vault.issue, vault.take
+		} else {
+			cfg.ClientSessionCache = tls.NewLRUClientSessionCache(1)
+		}
+	}
+	// Check immutable certificate properties once per profile. Both leaf
+	// validity windows and the exact negotiated peer are checked on every dial.
+	valid := classic || (exactLeaf(peer) && exactLeaf(id.leaf))
 	cfg.VerifyConnection = func(cs tls.ConnectionState) error {
-		if cs.Version != tls.VersionTLS13 || cs.CurveID != curve || cs.NegotiatedProtocol != proto || cs.DidResume || len(cs.VerifiedChains) == 0 || len(cs.PeerCertificates) != 1 || !bytes.Equal(cs.PeerCertificates[0].Raw, peer.Raw) {
+		if cs.Version != tls.VersionTLS13 || cs.CurveID != curve || cs.NegotiatedProtocol != proto || (cs.DidResume && (!resume || classic)) || len(cs.VerifiedChains) == 0 || len(cs.PeerCertificates) != 1 || !bytes.Equal(cs.PeerCertificates[0].Raw, peer.Raw) {
 			return errors.New("peer or profile mismatch")
 		}
-		if !classic && !exactLeaf(peer) {
+		now := time.Now()
+		if !valid || now.Before(peer.NotBefore) || now.After(peer.NotAfter) || now.Before(id.leaf.NotBefore) || now.After(id.leaf.NotAfter) {
 			return errors.New("unexpected signature profile")
 		}
 		return nil

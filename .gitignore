@@ -21,6 +21,8 @@
 /qa-output/
 /out-bench/
 /out-sweep/
+/out-study/
+/.ruff_cache/
 __pycache__/
 .DS_Store
 Thumbs.db

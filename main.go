@@ -15,7 +15,7 @@ import (
 	"time"
 )
 
-const usage = "kite demo | bench NEW_DIRECTORY | sweep NEW_DIRECTORY | identity PREFIX | listen/send/measure -id PREFIX -peer PEER.crt -pin CERT_SHA256 -addr IP:PORT [-tcp]"
+const usage = "kite demo | bench/sweep/study NEW_DIRECTORY | identity PREFIX | listen/send/measure -id PREFIX -peer PEER.crt -pin CERT_SHA256 -addr IP:PORT [-tcp]"
 
 // Run executes a Kite lab command. Applications should use the peer API.
 func Run(args []string) error {
@@ -26,6 +26,10 @@ func Run(args []string) error {
 	case "identity":
 		if len(args) == 2 {
 			return exportID(args[1])
+		}
+	case "study":
+		if len(args) == 2 {
+			return study(args[1])
 		}
 	case "sweep":
 		if len(args) == 2 {

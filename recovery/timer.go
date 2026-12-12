@@ -35,9 +35,9 @@ func (t *Timer) Observe(sample time.Duration) {
 func (t Timer) Plan() [Budget]time.Duration {
 	d := 100 * time.Millisecond
 	if t.mean > 0 {
-		d = max(12*time.Millisecond, t.mean+max(t.mean/8, 2*t.deviation))
+		d = max(25*time.Millisecond, t.mean+max(t.mean/4, 2*t.deviation))
 	}
-	return [Budget]time.Duration{d, d + d/2, d * 4}
+	return [Budget]time.Duration{d, d, d + d/4}
 }
 
 func (t Timer) RTT() time.Duration { return t.mean }
