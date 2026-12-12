@@ -43,6 +43,9 @@ func newRunner() (*runner, error) {
 	return r, nil
 }
 func (r *runner) pair(mode string) (*fixture, error) {
+	if mode == channels {
+		return channelFixture()
+	}
 	if mode == reset {
 		return resetFixture(r.pq[0], r.pq[1])
 	}
@@ -59,7 +62,7 @@ func fastLane(mode string, kind byte) bool {
 	switch mode {
 	case datagram, wire:
 		return true
-	case kite:
+	case kite, channels:
 		return kind == session.Preview
 	default:
 		return false
@@ -387,6 +390,9 @@ wait:
 		trace.FirstUS, trace.SavedUS, trace.Aged = fresh, final, old
 		trace.MotionDrops, trace.FinalDrops = dropped, f.ab.dropped.Load()-dropped
 		trace.Profile = "Noise IKpsk2, no added PSK"
+		if mode == channels {
+			trace.Profile = "WebRTC DTLS/SCTP"
+		}
 		if f.a.Secure.Version != 0 {
 			trace.Profile = session.ReportTLS(f.a)
 		}

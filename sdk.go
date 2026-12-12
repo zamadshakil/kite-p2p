@@ -14,6 +14,7 @@ import (
 	"net"
 	"net/netip"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -136,6 +137,7 @@ func (p *Peer) dial(ctx context.Context, addr string, sock net.PacketConn) (*Wri
 
 // Reader processes one session. Call Receive or ReceiveValidated once.
 type Reader struct {
+	claimed atomic.Bool
 	l       *session.Link
 	tcp     bool
 	once    sync.Once
@@ -173,6 +175,14 @@ func (r *Reader) Receive(ctx context.Context, apply func(Snapshot)) error {
 func (r *Reader) ReceiveValidated(ctx context.Context, accept func(Snapshot) error) error {
 	if ctx.Err() != nil {
 		return ctx.Err()
+	}
+	if !r.claimed.CompareAndSwap(false, true) {
+		return ErrClosed
+	}
+	select {
+	case <-r.l.Stop:
+		return ErrClosed
+	default:
 	}
 	stop := context.AfterFunc(ctx, func() { r.l.Abort(); r.Close() })
 	defer stop()

@@ -16,7 +16,7 @@ import (
 	"time"
 )
 
-const usage = "kite demo | bench/sweep/study/controls NEW_DIRECTORY | identity PREFIX | listen/send/measure -id PREFIX -peer PEER.crt -pin CERT_SHA256 -addr IP:PORT [-tcp] | offer/answer -id PREFIX -peer PEER.crt -pin CERT_SHA256 -signal PRIVATE_PREFIX -local IP -allow IP [-turn IP:PORT]"
+const usage = "kite demo | bench/sweep/study/controls/channels NEW_DIRECTORY | identity PREFIX | listen/send/measure -id PREFIX -peer PEER.crt -pin CERT_SHA256 -addr IP:PORT [-tcp] | offer/answer -id PREFIX -peer PEER.crt -pin CERT_SHA256 -signal PRIVATE_PREFIX -local IP -allow IP [-turn IP:PORT]"
 
 // RunPeer executes a provisioned peer command. Applications should use the peer API.
 func RunPeer(args []string) error {

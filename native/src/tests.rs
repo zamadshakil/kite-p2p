@@ -125,3 +125,61 @@ fn bounded_transition_invariants() -> Result<()> {
     }
     walk(Merge::default(), 5)
 }
+
+#[tokio::test]
+async fn invalid_lane_is_terminal() -> Result<()> {
+    let (local, mut peer) = duplex(1024);
+    let mut sub = Subscriber::new(Wire::tcp(local));
+    peer.write_all(&encode(Kind::Mirror, 1, b"invalid")?)
+        .await?;
+    peer.write_all(&encode(Kind::Commit, 2, b"late")?).await?;
+    assert!(sub.receive().await.is_err());
+    assert!(sub.receive().await.is_err());
+    assert_eq!(sub.snapshot().confirmed, 0);
+    Ok(())
+}
+
+#[tokio::test]
+async fn coalesce_live_quic_and_reject_next_commit() -> Result<()> {
+    let mut nonce = [0; 16];
+    aws_lc_rs::rand::fill(&mut nonce).unwrap();
+    let base = std::env::temp_dir().join(format!("kite-test-{}", hex::encode(nonce)));
+    std::fs::create_dir(&base)?;
+    struct Cleanup(std::path::PathBuf);
+    impl Drop for Cleanup {
+        fn drop(&mut self) {
+            for f in ["a.key", "a.crt", "b.key", "b.crt"] {
+                let _ = std::fs::remove_file(self.0.join(f));
+            }
+            let _ = std::fs::remove_dir(&self.0);
+        }
+    }
+    let _cleanup = Cleanup(base.clone());
+    let a = base.join("a").to_string_lossy().into_owned();
+    let b = base.join("b").to_string_lossy().into_owned();
+    let pin_a = generate(&a)?;
+    let pin_b = generate(&b)?;
+    let sender = Credentials::load(&a, base.join("b.crt"), &pin_b)?;
+    let reader = Credentials::load(&b, base.join("a.crt"), &pin_a)?;
+    let listener = Listener::bind(reader, "127.0.0.1:0".parse()?, Transport::Quic).await?;
+    let (publisher, mut subscriber) = tokio::try_join!(
+        connect(&sender, listener.local_addr()?, Transport::Quic),
+        listener.accept()
+    )?;
+    let mut live = publisher.into_live()?;
+    // The current-thread runtime cannot run the worker during this burst.
+    for i in 0..100 {
+        live.publish_preview(&[i])?;
+    }
+    let event = tokio::time::timeout(Duration::from_secs(2), subscriber.receive()).await??;
+    assert_eq!(event, Some(Change::Show));
+    assert_eq!(subscriber.snapshot().displayed, [99]);
+    let (receipt, rejected) = tokio::join!(
+        live.commit(b"invalid"),
+        subscriber.receive_validated(|_| bail!("schema"))
+    );
+    assert!(receipt.unwrap_err().is::<UnknownOutcome>());
+    assert!(rejected.unwrap_err().is::<Rejected>());
+    assert_eq!(subscriber.snapshot().confirmed, 0);
+    Ok(())
+}

@@ -10,6 +10,8 @@ func Run(args []string) error {
 	}
 	if len(args) == 2 {
 		switch args[0] {
+		case "channels":
+			return measurePolicies(args[1], []string{kite, channels}, "channels.csv")
 		case "controls":
 			return controls(args[1])
 		case "study":

@@ -28,7 +28,7 @@ type Link struct {
 	once    sync.Once
 	Tx      func([]byte, bool) error
 	TxCtx   func(context.Context, []byte, bool) error
-	AbortFn func()
+	AbortFn func(uint64)
 	dgBusy  atomic.Bool
 	CloseFn func()
 	Secure  tls.ConnectionState
@@ -37,11 +37,12 @@ type Link struct {
 
 func NewLink() *Link   { return &Link{In: make(chan Packet, 64), Stop: make(chan struct{})} }
 func (l *Link) Close() { l.once.Do(func() { close(l.Stop); l.CloseFn() }) }
-func (l *Link) Abort() {
+func (l *Link) Abort() { l.abortWith(1) }
+func (l *Link) abortWith(code uint64) {
 	l.once.Do(func() {
 		close(l.Stop)
 		if l.AbortFn != nil {
-			l.AbortFn()
+			l.AbortFn(code)
 		} else if l.CloseFn != nil {
 			l.CloseFn()
 		}
@@ -157,7 +158,7 @@ func qlink(c *quic.Conn, client bool) (*Link, error) {
 	ctx, cancel := context.WithCancel(context.Background())
 	var stream atomic.Pointer[quic.Stream]
 	l.CloseFn = func() { cancel(); c.CloseWithError(0, "") }
-	l.AbortFn = func() { cancel(); c.CloseWithError(1, "session error") }
+	l.AbortFn = func(code uint64) { cancel(); c.CloseWithError(quic.ApplicationErrorCode(code), "session error") }
 	sendDgram := func(b []byte) error {
 		err := c.SendDatagram(b)
 		var over *quic.DatagramTooLargeError
@@ -233,9 +234,16 @@ func tcpLink(c *tls.Conn) *Link {
 	l := NewLink()
 	l.Secure = c.ConnectionState()
 	l.Tx = func(b []byte, _ bool) error { return WriteAll(c, b) }
-	l.TxCtx = func(ctx context.Context, b []byte, _ bool) error { return WriteContext(ctx, c, b) }
+	l.TxCtx = func(ctx context.Context, b []byte, _ bool) error {
+		e := WriteContext(ctx, c, b)
+		// TCP may have accepted a prefix. The next frame cannot safely follow it.
+		if e != nil {
+			l.Abort()
+		}
+		return e
+	}
 	l.CloseFn = func() { c.SetWriteDeadline(time.Now().Add(100 * time.Millisecond)); c.Close() }
-	l.AbortFn = func() { c.NetConn().Close() }
+	l.AbortFn = func(uint64) { c.NetConn().Close() }
 	go l.readStream(c)
 	return l
 }
@@ -244,7 +252,11 @@ func tcpLink(c *tls.Conn) *Link {
 // It doesn't certify persistent storage or imply that a person saw it.
 func Consume(l *Link, streamOnly bool, rx *Receiver, seen func(Record)) (result error) {
 	defer func() {
-		if result != nil && result != io.EOF && !CleanExit(result) {
+		if errors.Is(result, ErrRejected) {
+			l.abortWith(3)
+		} else if errors.Is(result, ErrInvalidRecord) || errors.Is(result, io.ErrUnexpectedEOF) {
+			l.abortWith(2)
+		} else if result != nil && result != io.EOF && !CleanExit(result) {
 			l.Abort()
 		} else {
 			l.Close()

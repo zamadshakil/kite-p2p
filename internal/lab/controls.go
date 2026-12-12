@@ -11,6 +11,9 @@ import (
 var sampledLagUS = []int{64340, 68963, 87474, 109957, 63633, 65740, 63359, 61447, 70206, 69992, 67464, 66708}
 
 func controls(dir string) error {
+	return measurePolicies(dir, []string{kite, reset, stream, matchQUIC, matchWG}, "controls.csv")
+}
+func measurePolicies(dir string, modes []string, filename string) error {
 	if e := os.Mkdir(dir, 0755); e != nil {
 		return e
 	}
@@ -21,7 +24,6 @@ func controls(dir string) error {
 	var out table
 	out.add("series", "pair", "mode", "lag_us", "gap_ms", "fresh_us", "final_us", "shown", "repairs", "motion_drops", "final_drops", "primer_rtt_ns")
 	trial := func(series string, pair, lag, gap int) error {
-		modes := []string{kite, reset, stream, matchQUIC, matchWG}
 		for i := range modes {
 			mode := modes[(pair+i+gap)%len(modes)]
 			var row raceRow
@@ -47,5 +49,5 @@ func controls(dir string) error {
 			}
 		}
 	}
-	return out.save(dir, "controls.csv")
+	return out.save(dir, filename)
 }

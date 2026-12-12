@@ -64,7 +64,7 @@ func TestPartialReadAndValidation(t *testing.T) {
 	l := session.NewLink()
 	l.CloseFn = func() { t.Error("unclean close") }
 	aborted := false
-	l.AbortFn = func() { aborted = true }
+	l.AbortFn = func(code uint64) { aborted = code == 3 }
 	l.Tx = func([]byte, bool) error { t.Fatal("unexpected receipt"); return nil }
 	l.Emit(session.Packet{Data: data})
 	marker := errors.New("application constraint")

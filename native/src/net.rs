@@ -113,11 +113,12 @@ impl std::fmt::Display for Truncated {
 pub(crate) struct Operation<'a> {
     pub wire: &'a mut Wire,
     pub complete: bool,
+    pub code: u32,
 }
 impl Drop for Operation<'_> {
     fn drop(&mut self) {
         if !self.complete {
-            self.wire.abort()
+            self.wire.abort(self.code)
         }
     }
 }
@@ -126,13 +127,14 @@ impl Wire {
         Operation {
             wire: self,
             complete: false,
+            code: 1,
         }
     }
-    pub fn abort(&mut self) {
+    fn abort(&mut self, code: u32) {
         self.driver.abort();
         self.write.take();
         if let Some(conn) = &self.conn {
-            conn.close(1u32.into(), b"session aborted");
+            conn.close(code.into(), b"session aborted");
         }
     }
     async fn quic(

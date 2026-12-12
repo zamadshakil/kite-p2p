@@ -4,6 +4,8 @@
 mod adapter;
 pub mod discovery;
 mod identity;
+mod live;
+pub use live::LivePublisher;
 mod net;
 #[cfg(test)]
 mod tests;
@@ -276,10 +278,13 @@ impl Subscriber {
         let mut op = self.wire.operation();
         while let Some((b, fast)) = op.wire.next().await? {
             let mut candidate = self.merge.clone();
+            op.code = 2;
             let (change, ack) = candidate.transition(&b, fast, op.wire.is_tcp())?;
             if change != Change::Ignore {
+                op.code = 3;
                 validate(&candidate.view).context(Rejected)?;
             }
+            op.code = 1;
             self.merge = candidate;
             if let Some(a) = ack {
                 op.wire.send(a, fast).await?;

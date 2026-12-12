@@ -1,5 +1,12 @@
 name: Stream control study
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      series:
+        description: Loopback workload
+        type: choice
+        default: controls
+        options: [controls, channels]
 permissions:
   contents: read
 jobs:
@@ -14,11 +21,16 @@ jobs:
         with:
           go-version-file: go.mod
       - name: Run fixed loopback workloads without concurrent compilation
+        env:
+          SERIES: ${{ inputs.series }}
         run: |
           CGO_ENABLED=0 go build -trimpath -o kite-host ./cmd/kite
-          ./kite-host controls observations
+          case "$SERIES" in
+            controls|channels) ./kite-host "$SERIES" observations ;;
+            *) exit 1 ;;
+          esac
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: controls-linux
-          path: observations/controls.csv
+          name: ${{ inputs.series }}-linux
+          path: observations/*.csv
           if-no-files-found: error
