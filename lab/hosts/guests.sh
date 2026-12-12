@@ -6,8 +6,11 @@ dest=$(realpath "$1")
 root=$PWD
 tmp=$(mktemp -d)
 cd "$tmp"
-kernel=$(find /boot -name 'vmlinuz-*-generic' | sort -V | tail -1)
+kernel=$(find /boot -maxdepth 1 -name 'vmlinuz-*-generic' | sort -V | tail -1)
 ver=${kernel#/boot/vmlinuz-}
+if ! modinfo -k "$ver" e1000 >/dev/null 2>&1; then
+    sudo apt-get install -qq --no-install-recommends "linux-modules-extra-$ver"
+fi
 sudo cat "$kernel" > kernel
 cp "$root/kite-host" kite
 reader=$(./kite identity reader | awk '/SHA-256/{print $NF}')
