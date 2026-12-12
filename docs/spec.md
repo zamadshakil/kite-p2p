@@ -13,7 +13,7 @@ A receiver MAY lose previews. Commit progress requires a live connection and an 
 
 Before dialing, both parties provision the remote public certificate and verify its 32-byte SHA-256 digest over the certificate's DER via an independent authenticated channel. The local profile uses lowercase hex in invitations, without separators. An invitation contains the profile version, transport choice, numeric IP, port, role, certificate, verified digest and an agreed object meaning. This is provisioning data, never a packet on the channel. A locator grants no authority. Use a known peer on an authorized network. The reference CLI restricts addresses to private or loopback IPs.
 
-The writer dials the reader directly. Only these two principals can send state or receipts. No DHT, relay, browser signaling, automatic peer enumeration, Internet rendezvous or firewall exception is part of this revision. See [deployment](adoption.md) for proposed extensions. Rotate or revoke by stopping sessions and replacing both trust configurations out of band.
+The default writer dials the reader directly. Only these two principals can send state or receipts. The Go implementation also supports a [signed ICE route and a distinct reconnect profile](extensions.md). Neither is required for base interoperability. Rotate or revoke by stopping sessions and replacing both trust configurations out of band.
 
 ## 3. Establishment
 
@@ -51,7 +51,7 @@ TCP carries only 01, 02, 81 and 82 on its single ordered byte stream. A local DA
 
 Assign a new strictly increasing revision to each original preview or commit within this connection. Never wrap. Do not wait on a preview for correctness. Coalesce replaceable previews when queuing. A writer MUST send 02 before its mirrors and MUST wait for a matching 82 or c2 before starting the next commit. This last rule permits bounded deduplication. Send no mirrors on TCP.
 
-The reference writer times the last exchange confirmed without repair. Its copy interval is max(16 ms, 1.25 × that round trip), or 100 ms with no sample. If a commit lacks a receipt when the interval elapses, send at most one 42, restart the interval and stop after three copies total. Use only congestion-controlled DATAGRAMs on the same authenticated connection. Keep the stream active. Timer constants are experimental policy. A conforming sender MAY omit every copy. This avoids imposing a fixed traffic tax on all deployments.
+The 0.2 reference writers use the [per-path timer](extensions.md#receipt-timer). If a commit lacks a receipt at the next interval, send at most one 42 and stop after three copies total. Keep the stream active and use only congestion-controlled DATAGRAMs on the same authenticated connection. Timer constants are experimental policy. A conforming sender MAY omit every copy. The 0.1 archive used the last round trip plus 25% with a 16 ms floor.
 
 Accept only an empty response matching expected lane, revision and kind. A c2 presupposes a mirror send. Discard late receipts for earlier revisions. The CLI waits 200 ms for a preview, the demo 150 ms. The commit receipt deadline is three seconds. On expiry, report **unknown**, end the session and reconcile at the application before a retry. The experimental batch harness measures a different 450 ms receiver window.
 

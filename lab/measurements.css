@@ -1,0 +1,234 @@
+#studynav,
+.e-controls,
+.e-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+#studynav {
+  margin: 0 0 22px;
+}
+.e-controls {
+  border-top: 1px solid var(--rule);
+  padding-top: 21px;
+  justify-content: flex-start;
+}
+#saveSamples {
+  margin-left: auto;
+}
+#studyNotice {
+  font-size: 13px;
+  color: var(--low);
+  margin: 12px 0 0;
+}
+#studyNotice:empty {
+  display: none;
+}
+#studyHero {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 6%;
+  margin: 24px 0 30px;
+  border-block: 1px solid var(--rule);
+  padding: 28px 0;
+}
+#studyLabel {
+  font-size: 15px;
+  font-weight: 690;
+}
+#studyValue {
+  font-size: clamp(40px, 4.9vw, 76px);
+  letter-spacing: -0.067em;
+  font-weight: 780;
+  line-height: 1.15;
+  margin: 7px 0;
+  color: var(--blue);
+}
+#studySub {
+  color: var(--low);
+  font-size: 17px;
+}
+#studyNote {
+  border-left: 1px solid var(--rule);
+  padding: 10px 8% 10px 9%;
+  font-size: clamp(16px, 1.36vw, 20px);
+  line-height: 1.65;
+}
+.e-title {
+  margin-bottom: 16px;
+}
+.e-title span,
+.axes {
+  font-size: 13px;
+  color: var(--low);
+}
+.benchline {
+  display: grid;
+  grid-template-columns: minmax(145px, 18%) 1fr minmax(100px, 12%) minmax(98px, 12%);
+  align-items: center;
+  gap: 24px;
+  border-bottom: 1px solid var(--rule);
+  padding: 11px 16px;
+  min-height: 73px;
+  text-align: right;
+  font-size: 16px;
+}
+.benchline > :first-child {
+  text-align: left;
+}
+.benchline small {
+  color: var(--low);
+  display: block;
+  font-size: 13px;
+}
+.benchline b {
+  font-weight: 720;
+}
+.benchline.axes {
+  font-size: 13px;
+  background: var(--fog);
+  min-height: 38px;
+}
+.benchplot {
+  height: 47px;
+  position: relative;
+}
+.axes .benchplot {
+  height: 20px;
+}
+.axes .benchplot span {
+  position: absolute;
+  transform: translateX(-50%);
+  font-size: 12px;
+}
+.tone0 {
+  --ink: var(--blue);
+}
+.tone1 {
+  --ink: var(--red);
+}
+.benchplot i {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  top: 50%;
+}
+.division {
+  height: 100%;
+  width: 1px;
+  background: var(--rule);
+}
+.benchplot .sample {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink);
+  opacity: 0.48;
+}
+.benchplot .sample:hover {
+  width: 12px;
+  height: 12px;
+  opacity: 1;
+}
+.benchplot .mid {
+  width: 3px;
+  height: 98%;
+  background: var(--ink);
+  pointer-events: none;
+}
+.benchplot em {
+  font-size: 13px;
+  font-style: normal;
+  color: var(--low);
+  display: block;
+  padding-top: 11px;
+  text-align: center;
+}
+@media (max-width: 850px) {
+  #studynav .switch button {
+    padding: 0 10px;
+  }
+  .e-controls {
+    gap: 12px;
+  }
+  .e-controls label {
+    display: grid;
+    font-size: 13px;
+    gap: 4px;
+  }
+  .benchline {
+    grid-template-columns: 140px 1fr 86px 83px;
+    gap: 16px;
+    font-size: 14px;
+    padding: 10px 6px;
+  }
+}
+@media (max-width: 650px) {
+  #studyHero {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 18px 0;
+    margin: 16px 0;
+  }
+  #studyNote {
+    border: 0;
+    padding: 0;
+    font-size: 14px;
+  }
+  #studySub {
+    font-size: 14px;
+  }
+  .e-title {
+    gap: 6px;
+  }
+  .e-title span {
+    font-size: 12px;
+  }
+  #studynav .switch {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+  }
+  #studynav .switch button {
+    font-size: 13px;
+    padding: 0 4px;
+  }
+  .e-controls {
+    align-items: end;
+  }
+  #saveSamples {
+    margin-left: 0;
+  }
+  .e-controls button {
+    padding: 0 12px;
+    font-size: 13px;
+  }
+  .benchline {
+    grid-template-columns: 1fr auto auto;
+    padding: 10px 5px;
+    gap: 8px 12px;
+  }
+  .benchline b {
+    font-size: 13px;
+  }
+  .benchline small {
+    font-size: 11px;
+  }
+  .benchline > :last-child {
+    min-width: 74px;
+    font-size: 13px;
+  }
+  .benchplot {
+    grid-column: 1/-1;
+    grid-row: 2;
+    margin: 0 13px;
+  }
+  .axes .benchplot span {
+    font-size: 11px;
+  }
+  .benchline.axes {
+    font-size: 12px;
+  }
+}

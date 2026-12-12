@@ -1,5 +1,7 @@
 # When does a second delivery lane help?
 
+**Version 0.1 archive.** Check out tag `v0.1.0` to use the original timer. See [version 0.2 measurements](evaluation.md) for the updated policy, native Rust and hosted results.
+
 **12 December 2026 · Windows x64 · One machine · Experimental**
 [Raw latency](../results/baseline/latency.csv) / [Gap trials](../results/baseline/interruption.csv) / [Summary](../results/baseline/summary.json) / [Duration sweep](../results/duration/breakdown.csv) / [Build](../results/build.txt)
 

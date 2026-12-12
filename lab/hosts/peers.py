@@ -46,7 +46,7 @@ def peer_args(me, other, pins, port, tcp):
     ] + (["-tcp"] if tcp else [])
 
 
-def local(binary):
+def local(binary, reader):
     import socket
 
     pins = provision(binary)
@@ -56,7 +56,7 @@ def local(binary):
             s.bind(("127.0.0.1", 0))
             port = s.getsockname()[1]
         srv = sp.Popen(
-            [binary, "listen", *peer_args("reader", "writer", pins, port, tcp)],
+            [reader, "listen", *peer_args("reader", "writer", pins, port, tcp)],
             stdout=sp.PIPE,
             text=True,
         )
@@ -93,11 +93,12 @@ if __name__ == "__main__":
         content = rows(Path(sys.argv[3]).read_text(errors="replace").splitlines())
     else:
         exe = str(Path(sys.argv[1]).resolve())
+        reader = str(Path(sys.argv[3]).resolve()) if len(sys.argv) > 3 else exe
         old = os.getcwd()
         with tempfile.TemporaryDirectory() as temp:
             try:
                 os.chdir(temp)
-                content = local(exe)
+                content = local(exe, reader)
             finally:
                 os.chdir(old)
     with out.open("x", encoding="ascii", newline="") as f:

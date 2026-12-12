@@ -16,6 +16,7 @@ import (
 
 	"github.com/pion/ice/v4"
 	"github.com/pion/stun/v4"
+	"github.com/pion/transport/v5"
 )
 
 // Route pins the local interface and the one IPv4 address approved to
@@ -25,6 +26,7 @@ type Route struct {
 	Local, Allowed     netip.Addr
 	TURN               netip.AddrPort
 	Username, Password string
+	network            transport.Net // In-memory test network, nil on real routes.
 }
 
 const signalSize = 8192
@@ -92,6 +94,9 @@ func (r Route) options() ([]ice.AgentOption, error) {
 		ice.WithIPFilter(func(a net.IP) bool { return a.Equal(net.IP(r.Local.AsSlice())) }),
 		ice.WithRemoteIPFilter(func(a net.IP) bool { return a.Equal(net.IP(r.Allowed.AsSlice())) }),
 		ice.WithSTUNGatherTimeout(4 * time.Second)}
+	if r.network != nil {
+		opts = append(opts, ice.WithNet(r.network))
+	}
 	if r.Local.IsLoopback() {
 		opts = append(opts, ice.WithIncludeLoopback())
 	}
@@ -119,6 +124,7 @@ type Pending struct {
 	route     Route
 	agent     *ice.Agent
 	challenge string
+	expires   time.Time
 	mu        sync.Mutex
 }
 
@@ -188,6 +194,7 @@ func (p *Peer) gather(ctx context.Context, r Route, challenge string) (*Pending,
 	if e != nil {
 		return nil, nil, e
 	}
+	job.expires = time.Now().Add(inviteLife)
 	b, e := p.sign(invitation{User: u, Password: pw, Candidate: candidates[0].Marshal(), Challenge: challenge})
 	if e != nil {
 		return nil, nil, e
@@ -262,6 +269,9 @@ func (o *Pending) Dial(ctx context.Context, answer []byte) (*Writer, error) {
 			a.Close()
 		}
 	}()
+	if !time.Now().Before(o.expires) {
+		return nil, errInvite
+	}
 	i, c, e := o.peer.verify(answer, o.challenge, o.route)
 	if e != nil {
 		return nil, e

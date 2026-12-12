@@ -6,6 +6,7 @@
     <title>Kite • Delivery lab</title>
     <style>
       /*STYLE*/
+      /*PLOTS*/
     </style>
   </head>
   <body>
@@ -205,43 +206,94 @@
         </p>
       </section>
       <section id="data" hidden>
-        <h1>Benchmarks</h1>
-        <p>Recorded 12 December 2026 on Windows x64. These measurements run one pair at a time.</p>
-        <div class="rowhead">
-          <h2>Request to receipt</h2>
-          <label
-            >Record size<select id="size">
-              <option value="64">64 bytes</option>
-              <option value="768">768 bytes</option>
-            </select></label
-          >
+        <div id="studynav">
+          <h1>Benchmarks</h1>
+          <div class="switch" aria-label="Measurement">
+            <button data-study="setup" aria-pressed="true">Reconnect</button>
+            <button data-study="recovery">Recovery</button>
+            <button data-study="peers">Hosts</button>
+            <button data-study="archive">0.1 archive</button>
+          </div>
         </div>
-        <div id="speed" class="scroll" tabindex="0"></div>
-        <p>
-          12 cold starts and 960 warm exchanges per path and size. Cold includes setup through the
-          first receipt. UDP bytes count both directions through that receipt. TCP bytes were not
-          measured.
-        </p>
-        <div class="rowhead">
-          <h2>Two 24 ms cuts</h2>
-          <label
-            >Delay each way<select id="delay">
-              <option value="0">0 ms</option>
-              <option value="10" selected>10 ms</option>
-            </select></label
-          >
-        </div>
-        <div id="loss" class="scroll" tabindex="0"></div>
-        <p>
-          12 trials per path and delay. Times are medians across observed deliveries only. QUIC
-          classical uses X25519 and Ed25519. Other QUIC and TCP paths use X25519MLKEM768 and
-          ML-DSA-44. WG stands for UDP inside WireGuard.
-        </p>
+        <article id="evidence">
+          <div class="e-controls">
+            <label id="machineLabel">Source<select id="machine"></select></label>
+            <label id="bytesLabel"
+              >Payload<select id="payload">
+                <option value="64">64 bytes</option>
+                <option value="768">768 bytes</option>
+              </select></label
+            >
+            <label id="lagLabel"
+              >Delay each way<select id="studyLag">
+                <option value="0">0 ms</option>
+                <option value="5">5 ms</option>
+                <option value="10" selected>10 ms</option>
+              </select></label
+            >
+            <label id="gapLabel">Cut<select id="studyGap"></select></label>
+            <button class="primary" id="runSetup">Test six pairs</button>
+            <button id="saveSamples" class="outline">Export CSV</button>
+          </div>
+          <div id="studyNotice" role="status"></div>
+          <div id="studyHero">
+            <div>
+              <div id="studyLabel"></div>
+              <div id="studyValue"></div>
+              <div id="studySub"></div>
+            </div>
+            <div id="studyNote"></div>
+          </div>
+          <div class="e-title">
+            <h2 id="studyTitle"></h2>
+            <span>Each dot is a sample · vertical mark is the median</span>
+          </div>
+          <div id="samples"></div>
+          <p id="studyMethod"></p>
+        </article>
+        <article id="archive" hidden>
+          <p>
+            Recorded 12 December 2026 on Windows x64. These measurements run one pair at a time.
+          </p>
+          <div class="rowhead">
+            <h2>Request to receipt</h2>
+            <label
+              >Record size<select id="size">
+                <option value="64">64 bytes</option>
+                <option value="768">768 bytes</option>
+              </select></label
+            >
+          </div>
+          <div id="speed" class="scroll" tabindex="0"></div>
+          <p>
+            12 cold starts and 960 warm exchanges per path and size. Cold includes setup through the
+            first receipt. UDP bytes count both directions through that receipt. TCP bytes were not
+            measured.
+          </p>
+          <div class="rowhead">
+            <h2>Two 24 ms cuts</h2>
+            <label
+              >Delay each way<select id="delay">
+                <option value="0">0 ms</option>
+                <option value="10" selected>10 ms</option>
+              </select></label
+            >
+          </div>
+          <div id="loss" class="scroll" tabindex="0"></div>
+          <p>
+            12 trials per path and delay. Times are medians across observed deliveries only. QUIC
+            classical uses X25519 and Ed25519. Other QUIC and TCP paths use X25519MLKEM768 and
+            ML-DSA-44. WG stands for UDP inside WireGuard.
+          </p>
+        </article>
       </section>
-      <footer>One writer · One receiver · In-memory delivery <span>Kite protocol 02</span></footer>
+      <footer>
+        One writer · One receiver · In-memory delivery <span>Kite 0.2 · Protocol 02</span>
+      </footer>
     </main>
     <script>
       /*SCRIPT*/
+      /*MEASUREMENTS*/
     </script>
   </body>
 </html>

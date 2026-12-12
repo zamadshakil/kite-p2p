@@ -1,0 +1,2804 @@
+[
+  {
+    "Round": 1,
+    "LagMS": 0,
+    "GapMS": 0,
+    "Rows": [
+      {
+        "Extra": 0,
+        "RepairUS": 25000,
+        "Mode": "Kite",
+        "Profile": "TLS 1.3 / X25519MLKEM768 / ML-DSA-44 / TLS_AES_128_GCM_SHA256 / kite-lab/2",
+        "Points": [
+          {
+            "Revision": 2,
+            "SentUS": 0,
+            "SeenUS": 0
+          },
+          {
+            "Revision": 3,
+            "SentUS": 5693,
+            "SeenUS": 5693
+          },
+          {
+            "Revision": 4,
+            "SentUS": 11318,
+            "SeenUS": 11318
+          },
+          {
+            "Revision": 5,
+            "SentUS": 16921,
+            "SeenUS": 16921
+          },
+          {
+            "Revision": 6,
+            "SentUS": 22450,
+            "SeenUS": 22450
+          },
+          {
+            "Revision": 7,
+            "SentUS": 27856,
+            "SeenUS": 27856
+          },
+          {
+            "Revision": 8,
+            "SentUS": 33432,
+            "SeenUS": 33432
+          },
+          {
+            "Revision": 9,
+            "SentUS": 38662,
+            "SeenUS": 38662
+          },
+          {
+            "Revision": 10,
+            "SentUS": 44120,
+            "SeenUS": 44120
+          },
+          {
+            "Revision": 11,
+            "SentUS": 49897,
+            "SeenUS": 49897
+          },
+          {
+            "Revision": 12,
+            "SentUS": 55168,
+            "SeenUS": 55168
+          },
+          {
+            "Revision": 13,
+            "SentUS": 61021,
+            "SeenUS": 61021
+          },
+          {
+            "Revision": 14,
+            "SentUS": 66631,
+            "SeenUS": 66631
+          },
+          {
+            "Revision": 15,
+            "SentUS": 72578,
+            "SeenUS": 72578
+          },
+          {
+            "Revision": 16,
+            "SentUS": 77773,
+            "SeenUS": 77773
+          },
+          {
+            "Revision": 17,
+            "SentUS": 83014,
+            "SeenUS": 83014
+          },
+          {
+            "Revision": 18,
+            "SentUS": 88482,
+            "SeenUS": 88482
+          },
+          {
+            "Revision": 19,
+            "SentUS": 93938,
+            "SeenUS": 93938
+          }
+        ],
+        "FirstUS": 0,
+        "SavedUS": 166,
+        "Aged": 0,
+        "MotionDrops": 0,
+        "FinalDrops": 0
+      },
+      {
+        "Extra": 0,
+        "RepairUS": 25000,
+        "Mode": "QUIC stream",
+        "Profile": "TLS 1.3 / X25519MLKEM768 / ML-DSA-44 / TLS_AES_128_GCM_SHA256 / kite-lab/2",
+        "Points": [
+          {
+            "Revision": 2,
+            "SentUS": 0,
+            "SeenUS": 0
+          },
+          {
+            "Revision": 3,
+            "SentUS": 5693,
+            "SeenUS": 5693
+          },
+          {
+            "Revision": 4,
+            "SentUS": 11318,
+            "SeenUS": 11318
+          },
+          {
+            "Revision": 5,
+            "SentUS": 16921,
+            "SeenUS": 16921
+          },
+          {
+            "Revision": 6,
+            "SentUS": 22450,
+            "SeenUS": 22450
+          },
+          {
+            "Revision": 7,
+            "SentUS": 27856,
+            "SeenUS": 27856
+          },
+          {
+            "Revision": 8,
+            "SentUS": 33432,
+            "SeenUS": 33432
+          },
+          {
+            "Revision": 9,
+            "SentUS": 38662,
+            "SeenUS": 38662
+          },
+          {
+            "Revision": 10,
+            "SentUS": 44120,
+            "SeenUS": 44120
+          },
+          {
+            "Revision": 11,
+            "SentUS": 49897,
+            "SeenUS": 49897
+          },
+          {
+            "Revision": 12,
+            "SentUS": 55168,
+            "SeenUS": 55168
+          },
+          {
+            "Revision": 13,
+            "SentUS": 61021,
+            "SeenUS": 61021
+          },
+          {
+            "Revision": 14,
+            "SentUS": 66631,
+            "SeenUS": 66631
+          },
+          {
+            "Revision": 15,
+            "SentUS": 72578,
+            "SeenUS": 72578
+          },
+          {
+            "Revision": 16,
+            "SentUS": 77773,
+            "SeenUS": 77773
+          },
+          {
+            "Revision": 17,
+            "SentUS": 83014,
+            "SeenUS": 83014
+          },
+          {
+            "Revision": 18,
+            "SentUS": 88482,
+            "SeenUS": 88482
+          },
+          {
+            "Revision": 19,
+            "SentUS": 93938,
+            "SeenUS": 93938
+          }
+        ],
+        "FirstUS": 0,
+        "SavedUS": 196,
+        "Aged": 0,
+        "MotionDrops": 0,
+        "FinalDrops": 0
+      },
+      {
+        "Extra": 0,
+        "RepairUS": 25000,
+        "Mode": "QUIC datagram",
+        "Profile": "TLS 1.3 / X25519MLKEM768 / ML-DSA-44 / TLS_AES_128_GCM_SHA256 / kite-lab/2",
+        "Points": [
+          {
+            "Revision": 2,
+            "SentUS": 0,
+            "SeenUS": 0
+          },
+          {
+            "Revision": 3,
+            "SentUS": 5693,
+            "SeenUS": 5693
+          },
+          {
+            "Revision": 4,
+            "SentUS": 11318,
+            "SeenUS": 11318
+          },
+          {
+            "Revision": 5,
+            "SentUS": 16921,
+            "SeenUS": 16921
+          },
+          {
+            "Revision": 6,
+            "SentUS": 22450,
+            "SeenUS": 22450
+          },
+          {
+            "Revision": 7,
+            "SentUS": 27856,
+            "SeenUS": 27856
+          },
+          {
+            "Revision": 8,
+            "SentUS": 33432,
+            "SeenUS": 33432
+          },
+          {
+            "Revision": 9,
+            "SentUS": 38662,
+            "SeenUS": 38662
+          },
+          {
+            "Revision": 10,
+            "SentUS": 44120,
+            "SeenUS": 44120
+          },
+          {
+            "Revision": 11,
+            "SentUS": 49897,
+            "SeenUS": 49897
+          },
+          {
+            "Revision": 12,
+            "SentUS": 55168,
+            "SeenUS": 55168
+          },
+          {
+            "Revision": 13,
+            "SentUS": 61021,
+            "SeenUS": 61021
+          },
+          {
+            "Revision": 14,
+            "SentUS": 66631,
+            "SeenUS": 66631
+          },
+          {
+            "Revision": 15,
+            "SentUS": 72578,
+            "SeenUS": 72578
+          },
+          {
+            "Revision": 16,
+            "SentUS": 77773,
+            "SeenUS": 77773
+          },
+          {
+            "Revision": 17,
+            "SentUS": 83014,
+            "SeenUS": 83014
+          },
+          {
+            "Revision": 18,
+            "SentUS": 88482,
+            "SeenUS": 88482
+          },
+          {
+            "Revision": 19,
+            "SentUS": 93938,
+            "SeenUS": 93938
+          }
+        ],
+        "FirstUS": 0,
+        "SavedUS": 135,
+        "Aged": 0,
+        "MotionDrops": 0,
+        "FinalDrops": 0
+      },
+      {
+        "Extra": 0,
+        "RepairUS": 25000,
+        "Mode": "WG UDP",
+        "Profile": "Noise IKpsk2, no added PSK",
+        "Points": [
+          {
+            "Revision": 2,
+            "SentUS": 0,
+            "SeenUS": 510
+          },
+          {
+            "Revision": 3,
+            "SentUS": 5472,
+            "SeenUS": 5472
+          },
+          {
+            "Revision": 4,
+            "SentUS": 11138,
+            "SeenUS": 11138
+          },
+          {
+            "Revision": 5,
+            "SentUS": 16726,
+            "SeenUS": 16726
+          },
+          {
+            "Revision": 6,
+            "SentUS": 22377,
+            "SeenUS": 22377
+          },
+          {
+            "Revision": 7,
+            "SentUS": 27827,
+            "SeenUS": 27827
+          },
+          {
+            "Revision": 8,
+            "SentUS": 33451,
+            "SeenUS": 33451
+          },
+          {
+            "Revision": 9,
+            "SentUS": 39070,
+            "SeenUS": 39070
+          },
+          {
+            "Revision": 10,
+            "SentUS": 44709,
+            "SeenUS": 44709
+          },
+          {
+            "Revision": 11,
+            "SentUS": 49881,
+            "SeenUS": 50214
+          },
+          {
+            "Revision": 12,
+            "SentUS": 55484,
+            "SeenUS": 55484
+          },
+          {
+            "Revision": 13,
+            "SentUS": 61081,
+            "SeenUS": 61081
+          },
+          {
+            "Revision": 14,
+            "SentUS": 66287,
+            "SeenUS": 66287
+          },
+          {
+            "Revision": 15,
+            "SentUS": 71805,
+            "SeenUS": 72191
+          },
+          {
+            "Revision": 16,
+            "SentUS": 77353,
+            "SeenUS": 77353
+          },
+          {
+            "Revision": 17,
+            "SentUS": 82900,
+            "SeenUS": 83220
+          },
+          {
+            "Revision": 18,
+            "SentUS": 88532,
+            "SeenUS": 88934
+          },
+          {
+            "Revision": 19,
+            "SentUS": 94136,
+            "SeenUS": 94136
+          }
+        ],
+        "FirstUS": 510,
+        "SavedUS": 237,
+        "Aged": 0,
+        "MotionDrops": 0,
+        "FinalDrops": 0
+      },
+      {
+        "Extra": 1,
+        "RepairUS": 25000,
+        "Mode": "QUIC datagram +repeat",
+        "Profile": "TLS 1.3 / X25519MLKEM768 / ML-DSA-44 / TLS_AES_128_GCM_SHA256 / kite-lab/2",
+        "Points": [
+          {
+            "Revision": 2,
+            "SentUS": 0,
+            "SeenUS": 0
+          },
+          {
+            "Revision": 3,
+            "SentUS": 5693,
+            "SeenUS": 5693
+          },
+          {
+            "Revision": 4,
+            "SentUS": 11318,
+            "SeenUS": 11318
+          },
+          {
+            "Revision": 5,
+            "SentUS": 16921,
+            "SeenUS": 16921
+          },
+          {
+            "Revision": 6,
+            "SentUS": 22450,
+            "SeenUS": 22450
+          },
+          {
+            "Revision": 7,
+            "SentUS": 27856,
+            "SeenUS": 27856
+          },
+          {
+            "Revision": 8,
+            "SentUS": 33432,
+            "SeenUS": 33432
+          },
+          {
+            "Revision": 9,
+            "SentUS": 38662,
+            "SeenUS": 38662
+          },
+          {
+            "Revision": 10,
+            "SentUS": 44120,
+            "SeenUS": 44120
+          },
+          {
+            "Revision": 11,
+            "SentUS": 49897,
+            "SeenUS": 49897
+          },
+          {
+            "Revision": 12,
+            "SentUS": 55168,
+            "SeenUS": 55168
+          },
+          {
+            "Revision": 13,
+            "SentUS": 61021,
+            "SeenUS": 61021
+          },
+          {
+            "Revision": 14,
+            "SentUS": 66631,
+            "SeenUS": 66631
+          },
+          {
+            "Revision": 15,
+            "SentUS": 72578,
+            "SeenUS": 72578
+          },
+          {
+            "Revision": 16,
+            "SentUS": 77773,
+            "SeenUS": 77773
+          },
+          {
+            "Revision": 17,
+            "SentUS": 83014,
+            "SeenUS": 83014
+          },
+          {
+            "Revision": 18,
+            "SentUS": 88482,
+            "SeenUS": 88482
+          },
+          {
+            "Revision": 19,
+            "SentUS": 93938,
+            "SeenUS": 93938
+          }
+        ],
+        "FirstUS": 0,
+        "SavedUS": 154,
+        "Aged": 0,
+        "MotionDrops": 0,
+        "FinalDrops": 0
+      },
+      {
+        "Extra": 1,
+        "RepairUS": 25000,
+        "Mode": "WG UDP +repeat",
+        "Profile": "Noise IKpsk2, no added PSK",
+        "Points": [
+          {
+            "Revision": 2,
+            "SentUS": 0,
+            "SeenUS": 510
+          },
+          {
+            "Revision": 3,
+            "SentUS": 5472,
+            "SeenUS": 5472
+          },
+          {
+            "Revision": 4,
+            "SentUS": 11138,
+            "SeenUS": 11138
+          },
+          {
+            "Revision": 5,
+            "SentUS": 16726,
+            "SeenUS": 16726
+          },
+          {
+            "Revision": 6,
+            "SentUS": 22377,
+            "SeenUS": 22377
+          },
+          {
+            "Revision": 7,
+            "SentUS": 27827,
+            "SeenUS": 27827
+          },
+          {
+            "Revision": 8,
+            "SentUS": 33451,
+            "SeenUS": 33451
+          },
+          {
+            "Revision": 9,
+            "SentUS": 39070,
+            "SeenUS": 39070
+          },
+          {
+            "Revision": 10,
+            "SentUS": 44709,
+            "SeenUS": 44709
+          },
+          {
+            "Revision": 11,
+            "SentUS": 49881,
+            "SeenUS": 50214
+          },
+          {
+            "Revision": 12,
+            "SentUS": 55484,
+            "SeenUS": 55484
+          },
+          {
+            "Revision": 13,
+            "SentUS": 61081,
+            "SeenUS": 61081
+          },
+          {
+            "Revision": 14,
+            "SentUS": 66287,
+            "SeenUS": 66287
+          },
+          {
+            "Revision": 15,
+            "SentUS": 71805,
+            "SeenUS": 72191
+          },
+          {
+            "Revision": 16,
+            "SentUS": 77353,
+            "SeenUS": 77353
+          },
+          {
+            "Revision": 17,
+            "SentUS": 82900,
+            "SeenUS": 83220
+          },
+          {
+            "Revision": 18,
+            "SentUS": 88532,
+            "SeenUS": 88934
+          },
+          {
+            "Revision": 19,
+            "SentUS": 94136,
+            "SeenUS": 94924
+          }
+        ],
+        "FirstUS": 510,
+        "SavedUS": 384,
+        "Aged": 0,
+        "MotionDrops": 0,
+        "FinalDrops": 0
+      },
+      {
+        "Extra": 0,
+        "RepairUS": 25000,
+        "Mode": "Kite base",
+        "Profile": "TLS 1.3 / X25519MLKEM768 / ML-DSA-44 / TLS_AES_128_GCM_SHA256 / kite-lab/2",
+        "Points": [
+          {
+            "Revision": 2,
+            "SentUS": 0,
+            "SeenUS": 0
+          },
+          {
+            "Revision": 3,
+            "SentUS": 5656,
+            "SeenUS": 5656
+          },
+          {
+            "Revision": 4,
+            "SentUS": 11250,
+            "SeenUS": 11250
+          },
+          {
+            "Revision": 5,
+            "SentUS": 16433,
+            "SeenUS": 16433
+          },
+          {
+            "Revision": 6,
+            "SentUS": 22044,
+            "SeenUS": 22044
+          },
+          {
+            "Revision": 7,
+            "SentUS": 27599,
+            "SeenUS": 27599
+          },
+          {
+            "Revision": 8,
+            "SentUS": 33001,
+            "SeenUS": 33001
+          },
+          {
+            "Revision": 9,
+            "SentUS": 38145,
+            "SeenUS": 38145
+          },
+          {
+            "Revision": 10,
+            "SentUS": 43987,
+            "SeenUS": 43987
+          },
+          {
+            "Revision": 11,
+            "SentUS": 49311,
+            "SeenUS": 49311
+          },
+          {
+            "Revision": 12,
+            "SentUS": 54611,
+            "SeenUS": 54611
+          },
+          {
+            "Revision": 13,
+            "SentUS": 60302,
+            "SeenUS": 60302
+          },
+          {
+            "Revision": 14,
+            "SentUS": 66084,
+            "SeenUS": 66084
+          },
+          {
+            "Revision": 15,
+            "SentUS": 71817,
+            "SeenUS": 71817
+          },
+          {
+            "Revision": 16,
+            "SentUS": 77450,
+            "SeenUS": 77780
+          },
+          {
+            "Revision": 17,
+            "SentUS": 82523,
+            "SeenUS": 82523
+          },
+          {
+            "Revision": 18,
+            "SentUS": 87879,
+            "SeenUS": 87879
+          },
+          {
+            "Revision": 19,
+            "SentUS": 93354,
+            "SeenUS": 93354
+          }
+        ],
+        "FirstUS": 0,
+        "SavedUS": 625,
+        "Aged": 0,
+        "MotionDrops": 0,
+        "FinalDrops": 0
+      },
+      {
+        "Extra": 0,
+        "RepairUS": 25000,
+        "Mode": "QUIC matched",
+        "Profile": "TLS 1.3 / X25519MLKEM768 / ML-DSA-44 / TLS_AES_128_GCM_SHA256 / kite-lab/2",
+        "Points": [
+          {
+            "Revision": 2,
+            "SentUS": 0,
+            "SeenUS": 0
+          },
+          {
+            "Revision": 3,
+            "SentUS": 5656,
+            "SeenUS": 5656
+          },
+          {
+            "Revision": 4,
+            "SentUS": 11250,
+            "SeenUS": 11250
+          },
+          {
+            "Revision": 5,
+            "SentUS": 16433,
+            "SeenUS": 16433
+          },
+          {
+            "Revision": 6,
+            "SentUS": 22044,
+            "SeenUS": 22044
+          },
+          {
+            "Revision": 7,
+            "SentUS": 27599,
+            "SeenUS": 27599
+          },
+          {
+            "Revision": 8,
+            "SentUS": 33001,
+            "SeenUS": 33001
+          },
+          {
+            "Revision": 9,
+            "SentUS": 38145,
+            "SeenUS": 38145
+          },
+          {
+            "Revision": 10,
+            "SentUS": 43987,
+            "SeenUS": 43987
+          },
+          {
+            "Revision": 11,
+            "SentUS": 49311,
+            "SeenUS": 49311
+          },
+          {
+            "Revision": 12,
+            "SentUS": 54611,
+            "SeenUS": 54611
+          },
+          {
+            "Revision": 13,
+            "SentUS": 60302,
+            "SeenUS": 60302
+          },
+          {
+            "Revision": 14,
+            "SentUS": 66084,
+            "SeenUS": 66084
+          },
+          {
+            "Revision": 15,
+            "SentUS": 71817,
+            "SeenUS": 71817
+          },
+          {
+            "Revision": 16,
+            "SentUS": 77450,
+            "SeenUS": 77450
+          },
+          {
+            "Revision": 17,
+            "SentUS": 82523,
+            "SeenUS": 82523
+          },
+          {
+            "Revision": 18,
+            "SentUS": 87879,
+            "SeenUS": 87879
+          },
+          {
+            "Revision": 19,
+            "SentUS": 93354,
+            "SeenUS": 93354
+          }
+        ],
+        "FirstUS": 0,
+        "SavedUS": 357,
+        "Aged": 0,
+        "MotionDrops": 0,
+        "FinalDrops": 0
+      },
+      {
+        "Extra": 0,
+        "RepairUS": 25000,
+        "Mode": "WG matched",
+        "Profile": "Noise IKpsk2, no added PSK",
+        "Points": [
+          {
+            "Revision": 2,
+            "SentUS": 0,
+            "SeenUS": 618
+          },
+          {
+            "Revision": 3,
+            "SentUS": 5569,
+            "SeenUS": 5569
+          },
+          {
+            "Revision": 4,
+            "SentUS": 10623,
+            "SeenUS": 10623
+          },
+          {
+            "Revision": 5,
+            "SentUS": 16280,
+            "SeenUS": 16280
+          },
+          {
+            "Revision": 6,
+            "SentUS": 21874,
+            "SeenUS": 21874
+          },
+          {
+            "Revision": 7,
+            "SentUS": 27056,
+            "SeenUS": 27056
+          },
+          {
+            "Revision": 8,
+            "SentUS": 32668,
+            "SeenUS": 32668
+          },
+          {
+            "Revision": 9,
+            "SentUS": 38223,
+            "SeenUS": 38223
+          },
+          {
+            "Revision": 10,
+            "SentUS": 43624,
+            "SeenUS": 43624
+          },
+          {
+            "Revision": 11,
+            "SentUS": 48769,
+            "SeenUS": 48769
+          },
+          {
+            "Revision": 12,
+            "SentUS": 54611,
+            "SeenUS": 54611
+          },
+          {
+            "Revision": 13,
+            "SentUS": 59935,
+            "SeenUS": 59935
+          },
+          {
+            "Revision": 14,
+            "SentUS": 65234,
+            "SeenUS": 65234
+          },
+          {
+            "Revision": 15,
+            "SentUS": 70926,
+            "SeenUS": 70926
+          },
+          {
+            "Revision": 16,
+            "SentUS": 76708,
+            "SeenUS": 76708
+          },
+          {
+            "Revision": 17,
+            "SentUS": 82440,
+            "SeenUS": 82440
+          },
+          {
+            "Revision": 18,
+            "SentUS": 88403,
+            "SeenUS": 88403
+          },
+          {
+            "Revision": 19,
+            "SentUS": 93678,
+            "SeenUS": 93678
+          }
+        ],
+        "FirstUS": 618,
+        "SavedUS": 909,
+        "Aged": 0,
+        "MotionDrops": 0,
+        "FinalDrops": 0
+      }
+    ]
+  },
+  {
+    "Round": 2,
+    "LagMS": 0,
+    "GapMS": 0,
+    "Rows": [
+      {
+        "Extra": 0,
+        "RepairUS": 25000,
+        "Mode": "Kite",
+        "Profile": "TLS 1.3 / X25519MLKEM768 / ML-DSA-44 / TLS_AES_128_GCM_SHA256 / kite-lab/2",
+        "Points": [
+          {
+            "Revision": 2,
+            "SentUS": 0,
+            "SeenUS": 0
+          },
+          {
+            "Revision": 3,
+            "SentUS": 5070,
+            "SeenUS": 5070
+          },
+          {
+            "Revision": 4,
+            "SentUS": 10502,
+            "SeenUS": 10502
+          },
+          {
+            "Revision": 5,
+            "SentUS": 15629,
+            "SeenUS": 15629
+          },
+          {
+            "Revision": 6,
+            "SentUS": 21147,
+            "SeenUS": 21147
+          },
+          {
+            "Revision": 7,
+            "SentUS": 26646,
+            "SeenUS": 26646
+          },
+          {
+            "Revision": 8,
+            "SentUS": 32520,
+            "SeenUS": 32520
+          },
+          {
+            "Revision": 9,
+            "SentUS": 38478,
+            "SeenUS": 39130
+          },
+          {
+            "Revision": 10,
+            "SentUS": 44670,
+            "SeenUS": 44670
+          },
+          {
+            "Revision": 11,
+            "SentUS": 49800,
+            "SeenUS": 50169
+          },
+          {
+            "Revision": 12,
+            "SentUS": 55269,
+            "SeenUS": 55792
+          },
+          {
+            "Revision": 13,
+            "SentUS": 60972,
+            "SeenUS": 60972
+          },
+          {
+            "Revision": 14,
+            "SentUS": 66570,
+            "SeenUS": 66570
+          },
+          {
+            "Revision": 15,
+            "SentUS": 72429,
+            "SeenUS": 72429
+          },
+          {
+            "Revision": 16,
+            "SentUS": 77650,
+            "SeenUS": 77650
+          },
+          {
+            "Revision": 17,
+            "SentUS": 82898,
+            "SeenUS": 82898
+          },
+          {
+            "Revision": 18,
+            "SentUS": 88936,
+            "SeenUS": 89724
+          },
+          {
+            "Revision": 19,
+            "SentUS": 94380,
+            "SeenUS": 94380
+          }
+        ],
+        "FirstUS": 0,
+        "SavedUS": 243,
+        "Aged": 0,
+        "MotionDrops": 0,
+        "FinalDrops": 0
+      },
+      {
+        "Extra": 0,
+        "RepairUS": 25000,
+        "Mode": "QUIC stream",
+        "Profile": "TLS 1.3 / X25519MLKEM768 / ML-DSA-44 / TLS_AES_128_GCM_SHA256 / kite-lab/2",
+        "Points": [
+          {
+            "Revision": 2,
+            "SentUS": 0,
+            "SeenUS": 0
+          },
+          {
+            "Revision": 3,
+            "SentUS": 5958,
+            "SeenUS": 5958
+          },
+          {
+            "Revision": 4,
+            "SentUS": 11085,
+            "SeenUS": 11085
+          },
+          {
+            "Revision": 5,
+            "SentUS": 16603,
+            "SeenUS": 16603
+          },
+          {
+            "Revision": 6,
+            "SentUS": 22453,
+            "SeenUS": 22453
+          },
+          {
+            "Revision": 7,
+            "SentUS": 27976,
+            "SeenUS": 27976
+          },
+          {
+            "Revision": 8,
+            "SentUS": 33934,
+            "SeenUS": 33934
+          },
+          {
+            "Revision": 9,
+            "SentUS": 39561,
+            "SeenUS": 40126
+          },
+          {
+            "Revision": 10,
+            "SentUS": 45625,
+            "SeenUS": 45625
+          },
+          {
+            "Revision": 11,
+            "SentUS": 50725,
+            "SeenUS": 51248
+          },
+          {
+            "Revision": 12,
+            "SentUS": 56107,
+            "SeenUS": 56428
+          },
+          {
+            "Revision": 13,
+            "SentUS": 62026,
+            "SeenUS": 62026
+          },
+          {
+            "Revision": 14,
+            "SentUS": 67303,
+            "SeenUS": 67885
+          },
+          {
+            "Revision": 15,
+            "SentUS": 73106,
+            "SeenUS": 73106
+          },
+          {
+            "Revision": 16,
+            "SentUS": 78354,
+            "SeenUS": 78880
+          },
+          {
+            "Revision": 17,
+            "SentUS": 84392,
+            "SeenUS": 85180
+          },
+          {
+            "Revision": 18,
+            "SentUS": 89836,
+            "SeenUS": 89836
+          },
+          {
+            "Revision": 19,
+            "SentUS": 95324,
+            "SeenUS": 95626
+          }
+        ],
+        "FirstUS": 0,
+        "SavedUS": 265,
+        "Aged": 0,
+        "MotionDrops": 0,
+        "FinalDrops": 0
+      },
+      {
+        "Extra": 0,
+        "RepairUS": 25000,
+        "Mode": "QUIC datagram",
+        "Profile": "TLS 1.3 / X25519MLKEM768 / ML-DSA-44 / TLS_AES_128_GCM_SHA256 / kite-lab/2",
+        "Points": [
+          {
+            "Revision": 2,
+            "SentUS": 0,
+            "SeenUS": 373
+          },
+          {
+            "Revision": 3,
+            "SentUS": 5561,
+            "SeenUS": 5561
+          },
+          {
+            "Revision": 4,
+            "SentUS": 11283,
+            "SeenUS": 11283
+          },
+          {
+            "Revision": 5,
+            "SentUS": 17127,
+            "SeenUS": 17515
+          },
+          {
+            "Revision": 6,
+            "SentUS": 23365,
+            "SeenUS": 23365
+          },
+          {
+            "Revision": 7,
+            "SentUS": 28888,
+            "SeenUS": 28888
+          },
+          {
+            "Revision": 8,
+            "SentUS": 34846,
+            "SeenUS": 35498
+          },
+          {
+            "Revision": 9,
+            "SentUS": 41038,
+            "SeenUS": 41038
+          },
+          {
+            "Revision": 10,
+            "SentUS": 46537,
+            "SeenUS": 46537
+          },
+          {
+            "Revision": 11,
+            "SentUS": 51637,
+            "SeenUS": 52160
+          },
+          {
+            "Revision": 12,
+            "SentUS": 57019,
+            "SeenUS": 57340
+          },
+          {
+            "Revision": 13,
+            "SentUS": 62565,
+            "SeenUS": 62937
+          },
+          {
+            "Revision": 14,
+            "SentUS": 68215,
+            "SeenUS": 68215
+          },
+          {
+            "Revision": 15,
+            "SentUS": 74018,
+            "SeenUS": 74018
+          },
+          {
+            "Revision": 16,
+            "SentUS": 79266,
+            "SeenUS": 79792
+          },
+          {
+            "Revision": 17,
+            "SentUS": 85304,
+            "SeenUS": 86092
+          },
+          {
+            "Revision": 18,
+            "SentUS": 90748,
+            "SeenUS": 90748
+          },
+          {
+            "Revision": 19,
+            "SentUS": 96236,
+            "SeenUS": 96538
+          }
+        ],
+        "FirstUS": 373,
+        "SavedUS": 209,
+        "Aged": 0,
+        "MotionDrops": 0,
+        "FinalDrops": 0
+      },
+      {
+        "Extra": 0,
+        "RepairUS": 25000,
+        "Mode": "WG UDP",
+        "Profile": "Noise IKpsk2, no added PSK",
+        "Points": [
+          {
+            "Revision": 2,
+            "SentUS": 0,
+            "SeenUS": 301
+          },
+          {
+            "Revision": 3,
+            "SentUS": 5358,
+            "SeenUS": 5358
+          },
+          {
+            "Revision": 4,
+            "SentUS": 10547,
+            "SeenUS": 10547
+          },
+          {
+            "Revision": 5,
+            "SentUS": 16268,
+            "SeenUS": 16982
+          },
+          {
+            "Revision": 6,
+            "SentUS": 22500,
+            "SeenUS": 22500
+          },
+          {
+            "Revision": 7,
+            "SentUS": 28350,
+            "SeenUS": 28350
+          },
+          {
+            "Revision": 8,
+            "SentUS": 33507,
+            "SeenUS": 33873
+          },
+          {
+            "Revision": 9,
+            "SentUS": 39831,
+            "SeenUS": 40483
+          },
+          {
+            "Revision": 10,
+            "SentUS": 46023,
+            "SeenUS": 46023
+          },
+          {
+            "Revision": 11,
+            "SentUS": 51153,
+            "SeenUS": 51522
+          },
+          {
+            "Revision": 12,
+            "SentUS": 56622,
+            "SeenUS": 56622
+          },
+          {
+            "Revision": 13,
+            "SentUS": 62325,
+            "SeenUS": 62325
+          },
+          {
+            "Revision": 14,
+            "SentUS": 67923,
+            "SeenUS": 68434
+          },
+          {
+            "Revision": 15,
+            "SentUS": 73200,
+            "SeenUS": 73782
+          },
+          {
+            "Revision": 16,
+            "SentUS": 79003,
+            "SeenUS": 79003
+          },
+          {
+            "Revision": 17,
+            "SentUS": 84251,
+            "SeenUS": 84777
+          },
+          {
+            "Revision": 18,
+            "SentUS": 90289,
+            "SeenUS": 91077
+          },
+          {
+            "Revision": 19,
+            "SentUS": 95733,
+            "SeenUS": 95733
+          }
+        ],
+        "FirstUS": 301,
+        "SavedUS": 233,
+        "Aged": 0,
+        "MotionDrops": 0,
+        "FinalDrops": 0
+      },
+      {
+        "Extra": 1,
+        "RepairUS": 25000,
+        "Mode": "QUIC datagram +repeat",
+        "Profile": "TLS 1.3 / X25519MLKEM768 / ML-DSA-44 / TLS_AES_128_GCM_SHA256 / kite-lab/2",
+        "Points": [
+          {
+            "Revision": 2,
+            "SentUS": 0,
+            "SeenUS": 0
+          },
+          {
+            "Revision": 3,
+            "SentUS": 5188,
+            "SeenUS": 5188
+          },
+          {
+            "Revision": 4,
+            "SentUS": 10910,
+            "SeenUS": 11623
+          },
+          {
+            "Revision": 5,
+            "SentUS": 17141,
+            "SeenUS": 17141
+          },
+          {
+            "Revision": 6,
+            "SentUS": 22992,
+            "SeenUS": 22992
+          },
+          {
+            "Revision": 7,
+            "SentUS": 28515,
+            "SeenUS": 28515
+          },
+          {
+            "Revision": 8,
+            "SentUS": 34472,
+            "SeenUS": 34472
+          },
+          {
+            "Revision": 9,
+            "SentUS": 40665,
+            "SeenUS": 40665
+          },
+          {
+            "Revision": 10,
+            "SentUS": 46164,
+            "SeenUS": 46164
+          },
+          {
+            "Revision": 11,
+            "SentUS": 51263,
+            "SeenUS": 51787
+          },
+          {
+            "Revision": 12,
+            "SentUS": 56967,
+            "SeenUS": 56967
+          },
+          {
+            "Revision": 13,
+            "SentUS": 62564,
+            "SeenUS": 63076
+          },
+          {
+            "Revision": 14,
+            "SentUS": 68424,
+            "SeenUS": 68424
+          },
+          {
+            "Revision": 15,
+            "SentUS": 73645,
+            "SeenUS": 73645
+          },
+          {
+            "Revision": 16,
+            "SentUS": 78893,
+            "SeenUS": 79418
+          },
+          {
+            "Revision": 17,
+            "SentUS": 84931,
+            "SeenUS": 85719
+          },
+          {
+            "Revision": 18,
+            "SentUS": 90374,
+            "SeenUS": 90374
+          },
+          {
+            "Revision": 19,
+            "SentUS": 95862,
+            "SeenUS": 95862
+          }
+        ],
+        "FirstUS": 0,
+        "SavedUS": 198,
+        "Aged": 0,
+        "MotionDrops": 0,
+        "FinalDrops": 0
+      },
+      {
+        "Extra": 1,
+        "RepairUS": 25000,
+        "Mode": "WG UDP +repeat",
+        "Profile": "Noise IKpsk2, no added PSK",
+        "Points": [
+          {
+            "Revision": 2,
+            "SentUS": 0,
+            "SeenUS": 0
+          },
+          {
+            "Revision": 3,
+            "SentUS": 5196,
+            "SeenUS": 5196
+          },
+          {
+            "Revision": 4,
+            "SentUS": 10276,
+            "SeenUS": 10276
+          },
+          {
+            "Revision": 5,
+            "SentUS": 16234,
+            "SeenUS": 16234
+          },
+          {
+            "Revision": 6,
+            "SentUS": 21361,
+            "SeenUS": 21361
+          },
+          {
+            "Revision": 7,
+            "SentUS": 26492,
+            "SeenUS": 26879
+          },
+          {
+            "Revision": 8,
+            "SentUS": 32378,
+            "SeenUS": 32729
+          },
+          {
+            "Revision": 9,
+            "SentUS": 38252,
+            "SeenUS": 38252
+          },
+          {
+            "Revision": 10,
+            "SentUS": 44210,
+            "SeenUS": 44210
+          },
+          {
+            "Revision": 11,
+            "SentUS": 49837,
+            "SeenUS": 50402
+          },
+          {
+            "Revision": 12,
+            "SentUS": 55901,
+            "SeenUS": 55901
+          },
+          {
+            "Revision": 13,
+            "SentUS": 61001,
+            "SeenUS": 61001
+          },
+          {
+            "Revision": 14,
+            "SentUS": 66383,
+            "SeenUS": 66705
+          },
+          {
+            "Revision": 15,
+            "SentUS": 72302,
+            "SeenUS": 72302
+          },
+          {
+            "Revision": 16,
+            "SentUS": 77579,
+            "SeenUS": 78161
+          },
+          {
+            "Revision": 17,
+            "SentUS": 83382,
+            "SeenUS": 83382
+          },
+          {
+            "Revision": 18,
+            "SentUS": 88630,
+            "SeenUS": 89156
+          },
+          {
+            "Revision": 19,
+            "SentUS": 94668,
+            "SeenUS": 94668
+          }
+        ],
+        "FirstUS": 0,
+        "SavedUS": 557,
+        "Aged": 0,
+        "MotionDrops": 0,
+        "FinalDrops": 0
+      },
+      {
+        "Extra": 0,
+        "RepairUS": 25000,
+        "Mode": "Kite base",
+        "Profile": "TLS 1.3 / X25519MLKEM768 / ML-DSA-44 / TLS_AES_128_GCM_SHA256 / kite-lab/2",
+        "Points": [
+          {
+            "Revision": 2,
+            "SentUS": 0,
+            "SeenUS": 0
+          },
+          {
+            "Revision": 3,
+            "SentUS": 5070,
+            "SeenUS": 5070
+          },
+          {
+            "Revision": 4,
+            "SentUS": 10502,
+            "SeenUS": 10502
+          },
+          {
+            "Revision": 5,
+            "SentUS": 15629,
+            "SeenUS": 15629
+          },
+          {
+            "Revision": 6,
+            "SentUS": 20760,
+            "SeenUS": 21147
+          },
+          {
+            "Revision": 7,
+            "SentUS": 26997,
+            "SeenUS": 26997
+          },
+          {
+            "Revision": 8,
+            "SentUS": 32520,
+            "SeenUS": 32520
+          },
+          {
+            "Revision": 9,
+            "SentUS": 38478,
+            "SeenUS": 39130
+          },
+          {
+            "Revision": 10,
+            "SentUS": 44670,
+            "SeenUS": 44670
+          },
+          {
+            "Revision": 11,
+            "SentUS": 50169,
+            "SeenUS": 50169
+          },
+          {
+            "Revision": 12,
+            "SentUS": 55269,
+            "SeenUS": 55269
+          },
+          {
+            "Revision": 13,
+            "SentUS": 60651,
+            "SeenUS": 60972
+          },
+          {
+            "Revision": 14,
+            "SentUS": 66197,
+            "SeenUS": 66570
+          },
+          {
+            "Revision": 15,
+            "SentUS": 71847,
+            "SeenUS": 72429
+          },
+          {
+            "Revision": 16,
+            "SentUS": 77650,
+            "SeenUS": 77650
+          },
+          {
+            "Revision": 17,
+            "SentUS": 82898,
+            "SeenUS": 83424
+          },
+          {
+            "Revision": 18,
+            "SentUS": 88936,
+            "SeenUS": 89724
+          },
+          {
+            "Revision": 19,
+            "SentUS": 94380,
+            "SeenUS": 94380
+          }
+        ],
+        "FirstUS": 0,
+        "SavedUS": 212,
+        "Aged": 0,
+        "MotionDrops": 0,
+        "FinalDrops": 0
+      },
+      {
+        "Extra": 0,
+        "RepairUS": 25000,
+        "Mode": "QUIC matched",
+        "Profile": "TLS 1.3 / X25519MLKEM768 / ML-DSA-44 / TLS_AES_128_GCM_SHA256 / kite-lab/2",
+        "Points": [
+          {
+            "Revision": 2,
+            "SentUS": 0,
+            "SeenUS": 0
+          },
+          {
+            "Revision": 3,
+            "SentUS": 5761,
+            "SeenUS": 5761
+          },
+          {
+            "Revision": 4,
+            "SentUS": 11321,
+            "SeenUS": 11642
+          },
+          {
+            "Revision": 5,
+            "SentUS": 16801,
+            "SeenUS": 16801
+          },
+          {
+            "Revision": 6,
+            "SentUS": 22453,
+            "SeenUS": 22453
+          },
+          {
+            "Revision": 7,
+            "SentUS": 28452,
+            "SeenUS": 28813
+          },
+          {
+            "Revision": 8,
+            "SentUS": 34064,
+            "SeenUS": 34465
+          },
+          {
+            "Revision": 9,
+            "SentUS": 40174,
+            "SeenUS": 40174
+          },
+          {
+            "Revision": 10,
+            "SentUS": 45712,
+            "SeenUS": 46360
+          },
+          {
+            "Revision": 11,
+            "SentUS": 50943,
+            "SeenUS": 51466
+          },
+          {
+            "Revision": 12,
+            "SentUS": 56400,
+            "SeenUS": 56400
+          },
+          {
+            "Revision": 13,
+            "SentUS": 61863,
+            "SeenUS": 61863
+          },
+          {
+            "Revision": 14,
+            "SentUS": 67685,
+            "SeenUS": 67685
+          },
+          {
+            "Revision": 15,
+            "SentUS": 73370,
+            "SeenUS": 73370
+          },
+          {
+            "Revision": 16,
+            "SentUS": 79469,
+            "SeenUS": 79469
+          },
+          {
+            "Revision": 17,
+            "SentUS": 84997,
+            "SeenUS": 85766
+          },
+          {
+            "Revision": 18,
+            "SentUS": 90619,
+            "SeenUS": 90619
+          },
+          {
+            "Revision": 19,
+            "SentUS": 96073,
+            "SeenUS": 96073
+          }
+        ],
+        "FirstUS": 0,
+        "SavedUS": 312,
+        "Aged": 0,
+        "MotionDrops": 0,
+        "FinalDrops": 0
+      },
+      {
+        "Extra": 0,
+        "RepairUS": 25000,
+        "Mode": "WG matched",
+        "Profile": "Noise IKpsk2, no added PSK",
+        "Points": [
+          {
+            "Revision": 2,
+            "SentUS": 0,
+            "SeenUS": 575
+          },
+          {
+            "Revision": 3,
+            "SentUS": 5255,
+            "SeenUS": 5255
+          },
+          {
+            "Revision": 4,
+            "SentUS": 10312,
+            "SeenUS": 10312
+          },
+          {
+            "Revision": 5,
+            "SentUS": 15501,
+            "SeenUS": 15501
+          },
+          {
+            "Revision": 6,
+            "SentUS": 21222,
+            "SeenUS": 21222
+          },
+          {
+            "Revision": 7,
+            "SentUS": 27067,
+            "SeenUS": 27454
+          },
+          {
+            "Revision": 8,
+            "SentUS": 33304,
+            "SeenUS": 33304
+          },
+          {
+            "Revision": 9,
+            "SentUS": 38828,
+            "SeenUS": 38828
+          },
+          {
+            "Revision": 10,
+            "SentUS": 44785,
+            "SeenUS": 45437
+          },
+          {
+            "Revision": 11,
+            "SentUS": 50977,
+            "SeenUS": 50977
+          },
+          {
+            "Revision": 12,
+            "SentUS": 56477,
+            "SeenUS": 56477
+          },
+          {
+            "Revision": 13,
+            "SentUS": 61576,
+            "SeenUS": 61576
+          },
+          {
+            "Revision": 14,
+            "SentUS": 67280,
+            "SeenUS": 67280
+          },
+          {
+            "Revision": 15,
+            "SentUS": 72877,
+            "SeenUS": 73389
+          },
+          {
+            "Revision": 16,
+            "SentUS": 78154,
+            "SeenUS": 78737
+          },
+          {
+            "Revision": 17,
+            "SentUS": 83957,
+            "SeenUS": 83957
+          },
+          {
+            "Revision": 18,
+            "SentUS": 89205,
+            "SeenUS": 89731
+          },
+          {
+            "Revision": 19,
+            "SentUS": 95244,
+            "SeenUS": 96358
+          }
+        ],
+        "FirstUS": 575,
+        "SavedUS": 352,
+        "Aged": 0,
+        "MotionDrops": 0,
+        "FinalDrops": 0
+      }
+    ]
+  },
+  {
+    "Round": 3,
+    "LagMS": 0,
+    "GapMS": 0,
+    "Rows": [
+      {
+        "Extra": 0,
+        "RepairUS": 25000,
+        "Mode": "Kite",
+        "Profile": "TLS 1.3 / X25519MLKEM768 / ML-DSA-44 / TLS_AES_128_GCM_SHA256 / kite-lab/2",
+        "Points": [
+          {
+            "Revision": 2,
+            "SentUS": 0,
+            "SeenUS": 0
+          },
+          {
+            "Revision": 3,
+            "SentUS": 5612,
+            "SeenUS": 6183
+          },
+          {
+            "Revision": 4,
+            "SentUS": 10801,
+            "SeenUS": 11334
+          },
+          {
+            "Revision": 5,
+            "SentUS": 16621,
+            "SeenUS": 16621
+          },
+          {
+            "Revision": 6,
+            "SentUS": 22170,
+            "SeenUS": 22170
+          },
+          {
+            "Revision": 7,
+            "SentUS": 27728,
+            "SeenUS": 27728
+          },
+          {
+            "Revision": 8,
+            "SentUS": 32750,
+            "SeenUS": 32750
+          },
+          {
+            "Revision": 9,
+            "SentUS": 38078,
+            "SeenUS": 38078
+          },
+          {
+            "Revision": 10,
+            "SentUS": 43657,
+            "SeenUS": 43657
+          },
+          {
+            "Revision": 11,
+            "SentUS": 49010,
+            "SeenUS": 49010
+          },
+          {
+            "Revision": 12,
+            "SentUS": 54809,
+            "SeenUS": 54809
+          },
+          {
+            "Revision": 13,
+            "SentUS": 59814,
+            "SeenUS": 59814
+          },
+          {
+            "Revision": 14,
+            "SentUS": 65288,
+            "SeenUS": 65835
+          },
+          {
+            "Revision": 15,
+            "SentUS": 70699,
+            "SeenUS": 70699
+          },
+          {
+            "Revision": 16,
+            "SentUS": 76225,
+            "SeenUS": 76225
+          },
+          {
+            "Revision": 17,
+            "SentUS": 82209,
+            "SeenUS": 82209
+          },
+          {
+            "Revision": 18,
+            "SentUS": 87944,
+            "SeenUS": 88436
+          },
+          {
+            "Revision": 19,
+            "SentUS": 93540,
+            "SeenUS": 93540
+          }
+        ],
+        "FirstUS": 0,
+        "SavedUS": 127,
+        "Aged": 0,
+        "MotionDrops": 0,
+        "FinalDrops": 0
+      },
+      {
+        "Extra": 0,
+        "RepairUS": 25000,
+        "Mode": "QUIC stream",
+        "Profile": "TLS 1.3 / X25519MLKEM768 / ML-DSA-44 / TLS_AES_128_GCM_SHA256 / kite-lab/2",
+        "Points": [
+          {
+            "Revision": 2,
+            "SentUS": 0,
+            "SeenUS": 0
+          },
+          {
+            "Revision": 3,
+            "SentUS": 5462,
+            "SeenUS": 5852
+          },
+          {
+            "Revision": 4,
+            "SentUS": 10788,
+            "SeenUS": 10788
+          },
+          {
+            "Revision": 5,
+            "SentUS": 16449,
+            "SeenUS": 16845
+          },
+          {
+            "Revision": 6,
+            "SentUS": 21623,
+            "SeenUS": 21623
+          },
+          {
+            "Revision": 7,
+            "SentUS": 27044,
+            "SeenUS": 27368
+          },
+          {
+            "Revision": 8,
+            "SentUS": 32665,
+            "SeenUS": 32665
+          },
+          {
+            "Revision": 9,
+            "SentUS": 37788,
+            "SeenUS": 38309
+          },
+          {
+            "Revision": 10,
+            "SentUS": 43126,
+            "SeenUS": 43126
+          },
+          {
+            "Revision": 11,
+            "SentUS": 48286,
+            "SeenUS": 48799
+          },
+          {
+            "Revision": 12,
+            "SentUS": 53343,
+            "SeenUS": 53343
+          },
+          {
+            "Revision": 13,
+            "SentUS": 58616,
+            "SeenUS": 58616
+          },
+          {
+            "Revision": 14,
+            "SentUS": 63936,
+            "SeenUS": 63936
+          },
+          {
+            "Revision": 15,
+            "SentUS": 69083,
+            "SeenUS": 69083
+          },
+          {
+            "Revision": 16,
+            "SentUS": 74520,
+            "SeenUS": 74520
+          },
+          {
+            "Revision": 17,
+            "SentUS": 80171,
+            "SeenUS": 80171
+          },
+          {
+            "Revision": 18,
+            "SentUS": 85558,
+            "SeenUS": 85558
+          },
+          {
+            "Revision": 19,
+            "SentUS": 91152,
+            "SeenUS": 91152
+          }
+        ],
+        "FirstUS": 0,
+        "SavedUS": 271,
+        "Aged": 0,
+        "MotionDrops": 0,
+        "FinalDrops": 0
+      },
+      {
+        "Extra": 0,
+        "RepairUS": 25000,
+        "Mode": "QUIC datagram",
+        "Profile": "TLS 1.3 / X25519MLKEM768 / ML-DSA-44 / TLS_AES_128_GCM_SHA256 / kite-lab/2",
+        "Points": [
+          {
+            "Revision": 2,
+            "SentUS": 0,
+            "SeenUS": 0
+          },
+          {
+            "Revision": 3,
+            "SentUS": 5612,
+            "SeenUS": 6183
+          },
+          {
+            "Revision": 4,
+            "SentUS": 10801,
+            "SeenUS": 10801
+          },
+          {
+            "Revision": 5,
+            "SentUS": 16621,
+            "SeenUS": 16621
+          },
+          {
+            "Revision": 6,
+            "SentUS": 22170,
+            "SeenUS": 22170
+          },
+          {
+            "Revision": 7,
+            "SentUS": 27728,
+            "SeenUS": 27728
+          },
+          {
+            "Revision": 8,
+            "SentUS": 32750,
+            "SeenUS": 32750
+          },
+          {
+            "Revision": 9,
+            "SentUS": 38078,
+            "SeenUS": 38078
+          },
+          {
+            "Revision": 10,
+            "SentUS": 43657,
+            "SeenUS": 43657
+          },
+          {
+            "Revision": 11,
+            "SentUS": 49010,
+            "SeenUS": 49010
+          },
+          {
+            "Revision": 12,
+            "SentUS": 54400,
+            "SeenUS": 54809
+          },
+          {
+            "Revision": 13,
+            "SentUS": 59814,
+            "SeenUS": 60565
+          },
+          {
+            "Revision": 14,
+            "SentUS": 65835,
+            "SeenUS": 65835
+          },
+          {
+            "Revision": 15,
+            "SentUS": 71481,
+            "SeenUS": 71481
+          },
+          {
+            "Revision": 16,
+            "SentUS": 76982,
+            "SeenUS": 76982
+          },
+          {
+            "Revision": 17,
+            "SentUS": 82209,
+            "SeenUS": 82209
+          },
+          {
+            "Revision": 18,
+            "SentUS": 88436,
+            "SeenUS": 88436
+          },
+          {
+            "Revision": 19,
+            "SentUS": 93540,
+            "SeenUS": 93540
+          }
+        ],
+        "FirstUS": 0,
+        "SavedUS": 204,
+        "Aged": 0,
+        "MotionDrops": 0,
+        "FinalDrops": 0
+      },
+      {
+        "Extra": 0,
+        "RepairUS": 25000,
+        "Mode": "WG UDP",
+        "Profile": "Noise IKpsk2, no added PSK",
+        "Points": [
+          {
+            "Revision": 2,
+            "SentUS": 0,
+            "SeenUS": 0
+          },
+          {
+            "Revision": 3,
+            "SentUS": 5329,
+            "SeenUS": 5329
+          },
+          {
+            "Revision": 4,
+            "SentUS": 10359,
+            "SeenUS": 10931
+          },
+          {
+            "Revision": 5,
+            "SentUS": 15549,
+            "SeenUS": 15549
+          },
+          {
+            "Revision": 6,
+            "SentUS": 21368,
+            "SeenUS": 21368
+          },
+          {
+            "Revision": 7,
+            "SentUS": 26917,
+            "SeenUS": 26917
+          },
+          {
+            "Revision": 8,
+            "SentUS": 32475,
+            "SeenUS": 32475
+          },
+          {
+            "Revision": 9,
+            "SentUS": 37497,
+            "SeenUS": 38022
+          },
+          {
+            "Revision": 10,
+            "SentUS": 42825,
+            "SeenUS": 43378
+          },
+          {
+            "Revision": 11,
+            "SentUS": 48405,
+            "SeenUS": 48405
+          },
+          {
+            "Revision": 12,
+            "SentUS": 53757,
+            "SeenUS": 53757
+          },
+          {
+            "Revision": 13,
+            "SentUS": 59148,
+            "SeenUS": 59557
+          },
+          {
+            "Revision": 14,
+            "SentUS": 64561,
+            "SeenUS": 64561
+          },
+          {
+            "Revision": 15,
+            "SentUS": 70582,
+            "SeenUS": 70582
+          },
+          {
+            "Revision": 16,
+            "SentUS": 76229,
+            "SeenUS": 76229
+          },
+          {
+            "Revision": 17,
+            "SentUS": 81730,
+            "SeenUS": 81730
+          },
+          {
+            "Revision": 18,
+            "SentUS": 86956,
+            "SeenUS": 86956
+          },
+          {
+            "Revision": 19,
+            "SentUS": 93184,
+            "SeenUS": 93184
+          }
+        ],
+        "FirstUS": 0,
+        "SavedUS": 359,
+        "Aged": 0,
+        "MotionDrops": 0,
+        "FinalDrops": 0
+      },
+      {
+        "Extra": 1,
+        "RepairUS": 25000,
+        "Mode": "QUIC datagram +repeat",
+        "Profile": "TLS 1.3 / X25519MLKEM768 / ML-DSA-44 / TLS_AES_128_GCM_SHA256 / kite-lab/2",
+        "Points": [
+          {
+            "Revision": 2,
+            "SentUS": 0,
+            "SeenUS": 0
+          },
+          {
+            "Revision": 3,
+            "SentUS": 5462,
+            "SeenUS": 5852
+          },
+          {
+            "Revision": 4,
+            "SentUS": 10788,
+            "SeenUS": 10788
+          },
+          {
+            "Revision": 5,
+            "SentUS": 16449,
+            "SeenUS": 16845
+          },
+          {
+            "Revision": 6,
+            "SentUS": 21623,
+            "SeenUS": 21623
+          },
+          {
+            "Revision": 7,
+            "SentUS": 27044,
+            "SeenUS": 27368
+          },
+          {
+            "Revision": 8,
+            "SentUS": 32665,
+            "SeenUS": 32665
+          },
+          {
+            "Revision": 9,
+            "SentUS": 37788,
+            "SeenUS": 38309
+          },
+          {
+            "Revision": 10,
+            "SentUS": 43126,
+            "SeenUS": 43126
+          },
+          {
+            "Revision": 11,
+            "SentUS": 48286,
+            "SeenUS": 48799
+          },
+          {
+            "Revision": 12,
+            "SentUS": 53343,
+            "SeenUS": 53343
+          },
+          {
+            "Revision": 13,
+            "SentUS": 58616,
+            "SeenUS": 58616
+          },
+          {
+            "Revision": 14,
+            "SentUS": 63936,
+            "SeenUS": 63936
+          },
+          {
+            "Revision": 15,
+            "SentUS": 69083,
+            "SeenUS": 69083
+          },
+          {
+            "Revision": 16,
+            "SentUS": 74520,
+            "SeenUS": 74520
+          },
+          {
+            "Revision": 17,
+            "SentUS": 80171,
+            "SeenUS": 80171
+          },
+          {
+            "Revision": 18,
+            "SentUS": 85558,
+            "SeenUS": 85558
+          },
+          {
+            "Revision": 19,
+            "SentUS": 91152,
+            "SeenUS": 91152
+          }
+        ],
+        "FirstUS": 0,
+        "SavedUS": 157,
+        "Aged": 0,
+        "MotionDrops": 0,
+        "FinalDrops": 0
+      },
+      {
+        "Extra": 1,
+        "RepairUS": 25000,
+        "Mode": "WG UDP +repeat",
+        "Profile": "Noise IKpsk2, no added PSK",
+        "Points": [
+          {
+            "Revision": 2,
+            "SentUS": 0,
+            "SeenUS": 0
+          },
+          {
+            "Revision": 3,
+            "SentUS": 5352,
+            "SeenUS": 5352
+          },
+          {
+            "Revision": 4,
+            "SentUS": 10392,
+            "SeenUS": 10392
+          },
+          {
+            "Revision": 5,
+            "SentUS": 15586,
+            "SeenUS": 15586
+          },
+          {
+            "Revision": 6,
+            "SentUS": 21050,
+            "SeenUS": 21050
+          },
+          {
+            "Revision": 7,
+            "SentUS": 26527,
+            "SeenUS": 26527
+          },
+          {
+            "Revision": 8,
+            "SentUS": 32635,
+            "SeenUS": 33298
+          },
+          {
+            "Revision": 9,
+            "SentUS": 38232,
+            "SeenUS": 38232
+          },
+          {
+            "Revision": 10,
+            "SentUS": 43606,
+            "SeenUS": 43606
+          },
+          {
+            "Revision": 11,
+            "SentUS": 48909,
+            "SeenUS": 49426
+          },
+          {
+            "Revision": 12,
+            "SentUS": 54420,
+            "SeenUS": 54420
+          },
+          {
+            "Revision": 13,
+            "SentUS": 59645,
+            "SeenUS": 59645
+          },
+          {
+            "Revision": 14,
+            "SentUS": 64963,
+            "SeenUS": 64963
+          },
+          {
+            "Revision": 15,
+            "SentUS": 70180,
+            "SeenUS": 70180
+          },
+          {
+            "Revision": 16,
+            "SentUS": 75707,
+            "SeenUS": 75707
+          },
+          {
+            "Revision": 17,
+            "SentUS": 81256,
+            "SeenUS": 81256
+          },
+          {
+            "Revision": 18,
+            "SentUS": 87306,
+            "SeenUS": 87306
+          },
+          {
+            "Revision": 19,
+            "SentUS": 92704,
+            "SeenUS": 92704
+          }
+        ],
+        "FirstUS": 0,
+        "SavedUS": 416,
+        "Aged": 0,
+        "MotionDrops": 0,
+        "FinalDrops": 0
+      },
+      {
+        "Extra": 0,
+        "RepairUS": 25000,
+        "Mode": "Kite base",
+        "Profile": "TLS 1.3 / X25519MLKEM768 / ML-DSA-44 / TLS_AES_128_GCM_SHA256 / kite-lab/2",
+        "Points": [
+          {
+            "Revision": 2,
+            "SentUS": 0,
+            "SeenUS": 430
+          },
+          {
+            "Revision": 3,
+            "SentUS": 5177,
+            "SeenUS": 5177
+          },
+          {
+            "Revision": 4,
+            "SentUS": 10790,
+            "SeenUS": 10790
+          },
+          {
+            "Revision": 5,
+            "SentUS": 15979,
+            "SeenUS": 15979
+          },
+          {
+            "Revision": 6,
+            "SentUS": 21799,
+            "SeenUS": 21799
+          },
+          {
+            "Revision": 7,
+            "SentUS": 27347,
+            "SeenUS": 27347
+          },
+          {
+            "Revision": 8,
+            "SentUS": 32906,
+            "SeenUS": 32906
+          },
+          {
+            "Revision": 9,
+            "SentUS": 37928,
+            "SeenUS": 37928
+          },
+          {
+            "Revision": 10,
+            "SentUS": 43255,
+            "SeenUS": 43255
+          },
+          {
+            "Revision": 11,
+            "SentUS": 48835,
+            "SeenUS": 48835
+          },
+          {
+            "Revision": 12,
+            "SentUS": 54188,
+            "SeenUS": 54188
+          },
+          {
+            "Revision": 13,
+            "SentUS": 59578,
+            "SeenUS": 59578
+          },
+          {
+            "Revision": 14,
+            "SentUS": 64992,
+            "SeenUS": 65743
+          },
+          {
+            "Revision": 15,
+            "SentUS": 70466,
+            "SeenUS": 71013
+          },
+          {
+            "Revision": 16,
+            "SentUS": 75877,
+            "SeenUS": 75877
+          },
+          {
+            "Revision": 17,
+            "SentUS": 81403,
+            "SeenUS": 81403
+          },
+          {
+            "Revision": 18,
+            "SentUS": 87387,
+            "SeenUS": 87387
+          },
+          {
+            "Revision": 19,
+            "SentUS": 93614,
+            "SeenUS": 93614
+          }
+        ],
+        "FirstUS": 430,
+        "SavedUS": 328,
+        "Aged": 0,
+        "MotionDrops": 0,
+        "FinalDrops": 0
+      },
+      {
+        "Extra": 0,
+        "RepairUS": 25000,
+        "Mode": "QUIC matched",
+        "Profile": "TLS 1.3 / X25519MLKEM768 / ML-DSA-44 / TLS_AES_128_GCM_SHA256 / kite-lab/2",
+        "Points": [
+          {
+            "Revision": 2,
+            "SentUS": 0,
+            "SeenUS": 0
+          },
+          {
+            "Revision": 3,
+            "SentUS": 5329,
+            "SeenUS": 5329
+          },
+          {
+            "Revision": 4,
+            "SentUS": 10359,
+            "SeenUS": 10359
+          },
+          {
+            "Revision": 5,
+            "SentUS": 15549,
+            "SeenUS": 15549
+          },
+          {
+            "Revision": 6,
+            "SentUS": 21368,
+            "SeenUS": 21368
+          },
+          {
+            "Revision": 7,
+            "SentUS": 26917,
+            "SeenUS": 26917
+          },
+          {
+            "Revision": 8,
+            "SentUS": 32475,
+            "SeenUS": 32475
+          },
+          {
+            "Revision": 9,
+            "SentUS": 37497,
+            "SeenUS": 37497
+          },
+          {
+            "Revision": 10,
+            "SentUS": 42825,
+            "SeenUS": 42825
+          },
+          {
+            "Revision": 11,
+            "SentUS": 48405,
+            "SeenUS": 48405
+          },
+          {
+            "Revision": 12,
+            "SentUS": 53757,
+            "SeenUS": 53757
+          },
+          {
+            "Revision": 13,
+            "SentUS": 59148,
+            "SeenUS": 59148
+          },
+          {
+            "Revision": 14,
+            "SentUS": 64561,
+            "SeenUS": 65313
+          },
+          {
+            "Revision": 15,
+            "SentUS": 70035,
+            "SeenUS": 70582
+          },
+          {
+            "Revision": 16,
+            "SentUS": 75446,
+            "SeenUS": 75446
+          },
+          {
+            "Revision": 17,
+            "SentUS": 80972,
+            "SeenUS": 80972
+          },
+          {
+            "Revision": 18,
+            "SentUS": 86956,
+            "SeenUS": 86956
+          },
+          {
+            "Revision": 19,
+            "SentUS": 93184,
+            "SeenUS": 93184
+          }
+        ],
+        "FirstUS": 0,
+        "SavedUS": 277,
+        "Aged": 0,
+        "MotionDrops": 0,
+        "FinalDrops": 0
+      },
+      {
+        "Extra": 0,
+        "RepairUS": 25000,
+        "Mode": "WG matched",
+        "Profile": "Noise IKpsk2, no added PSK",
+        "Points": [
+          {
+            "Revision": 2,
+            "SentUS": 0,
+            "SeenUS": 0
+          },
+          {
+            "Revision": 3,
+            "SentUS": 5329,
+            "SeenUS": 5329
+          },
+          {
+            "Revision": 4,
+            "SentUS": 10359,
+            "SeenUS": 10931
+          },
+          {
+            "Revision": 5,
+            "SentUS": 16081,
+            "SeenUS": 16081
+          },
+          {
+            "Revision": 6,
+            "SentUS": 21368,
+            "SeenUS": 21368
+          },
+          {
+            "Revision": 7,
+            "SentUS": 26917,
+            "SeenUS": 26917
+          },
+          {
+            "Revision": 8,
+            "SentUS": 32475,
+            "SeenUS": 32475
+          },
+          {
+            "Revision": 9,
+            "SentUS": 37497,
+            "SeenUS": 38022
+          },
+          {
+            "Revision": 10,
+            "SentUS": 42825,
+            "SeenUS": 42825
+          },
+          {
+            "Revision": 11,
+            "SentUS": 48405,
+            "SeenUS": 48405
+          },
+          {
+            "Revision": 12,
+            "SentUS": 53757,
+            "SeenUS": 53757
+          },
+          {
+            "Revision": 13,
+            "SentUS": 59148,
+            "SeenUS": 59557
+          },
+          {
+            "Revision": 14,
+            "SentUS": 64561,
+            "SeenUS": 65313
+          },
+          {
+            "Revision": 15,
+            "SentUS": 70035,
+            "SeenUS": 70582
+          },
+          {
+            "Revision": 16,
+            "SentUS": 75446,
+            "SeenUS": 75446
+          },
+          {
+            "Revision": 17,
+            "SentUS": 80972,
+            "SeenUS": 80972
+          },
+          {
+            "Revision": 18,
+            "SentUS": 86956,
+            "SeenUS": 86956
+          },
+          {
+            "Revision": 19,
+            "SentUS": 92692,
+            "SeenUS": 93184
+          }
+        ],
+        "FirstUS": 0,
+        "SavedUS": 341,
+        "Aged": 0,
+        "MotionDrops": 0,
+        "FinalDrops": 0
+      }
+    ]
+  }
+]

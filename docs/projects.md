@@ -1,6 +1,6 @@
 # Practical prior art
 
-These comparisons use public documentation or source. Only quic-go, wireguard-go, the selected TLS provider and the Rust/Wasm stack were exercised in the measured implementation. A similarity to a project does not transfer its performance or security guarantees.
+These comparisons use public documentation or source. The original study exercised quic-go, wireguard-go, Go TLS and the Rust/Wasm stack. The [0.2 evaluation](evaluation.md) adds Quinn, rustls and an isolated Pion ICE/TURN test. A similarity to a project does not transfer its performance or security guarantees.
 
 | Implementation | What already works there | Decision or test for Kite |
 |---|---|---|

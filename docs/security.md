@@ -16,6 +16,8 @@
 
 ## Operator controls
 
+The [optional Go profiles](extensions.md) add two trust boundaries. A reconnect authenticates via a TLS resumption secret established under the original mutual handshake. Keep that memory private and discard both profiles on rotation. A signed invitation exposes temporary ICE credentials to the signaling channel. Restrict that channel to the intended peers. TURN sees addressing, timing and sizes. Use only an approved service and short-lived accounts. The example uses TURN over UDP and supplies no relay service.
+
 Keep keys outside source control on a private volume. Windows file ACLs are inherited, so a Unix file mode alone is insufficient. Reissue the identity and reverify pins after exposure, expiry or uncertain custody. Avoid sensitive content. Stop the demo after use. Use network policy approved by the operator. No public listener, system VPN, sustained traffic test or third-party security test is needed for any result.
 
 ## Evidence boundary

@@ -1,5 +1,7 @@
 # Third-party material
 
+The Go route adapter uses [Pion ICE](https://github.com/pion/ice), [STUN](https://github.com/pion/stun), [TURN](https://github.com/pion/turn) and transport dependencies. The native build uses [Quinn](https://github.com/quinn-rs/quinn), [rustls](https://github.com/rustls/rustls), [AWS-LC](https://github.com/aws/aws-lc), [rcgen](https://github.com/rustls/rcgen), Tokio and the dependencies in [native/Cargo.lock](native/Cargo.lock). The Windows bundle includes dependency notices. The Linux guest kernels and QEMU are used only by the measurement runner.
+
 The MIT license covers original Kite source and documentation. Dependency terms remain in force. Exact Go versions and checksums appear in [go.mod](go.mod), [go.sum](go.sum) and the [build record](results/build.txt).
 
 - Go standard library and Go subrepositories are distributed under their respective BSD-style licenses. See [Go license](https://go.dev/LICENSE).

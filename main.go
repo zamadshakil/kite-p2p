@@ -15,7 +15,7 @@ import (
 	"time"
 )
 
-const usage = "kite demo | bench/sweep/study NEW_DIRECTORY | identity PREFIX | listen/send/measure -id PREFIX -peer PEER.crt -pin CERT_SHA256 -addr IP:PORT [-tcp]"
+const usage = "kite demo | bench/sweep/study NEW_DIRECTORY | identity PREFIX | listen/send/measure -id PREFIX -peer PEER.crt -pin CERT_SHA256 -addr IP:PORT [-tcp] | offer/answer -id PREFIX -peer PEER.crt -pin CERT_SHA256 -signal PRIVATE_PREFIX -local IP -allow IP [-turn IP:PORT]"
 
 // Run executes a Kite lab command. Applications should use the peer API.
 func Run(args []string) error {
@@ -41,6 +41,8 @@ func Run(args []string) error {
 		}
 	case "listen", "send", "measure":
 		return peerCLI(args)
+	case "offer", "answer":
+		return pairCLI(args)
 	case "help", "--help", "-h":
 		fmt.Println(usage)
 		return nil
@@ -98,6 +100,9 @@ func peerCLI(args []string) error {
 	if args[0] == "measure" {
 		return measurePeer(l, *tcp, os.Stdout)
 	}
+	return sendLines(l, *tcp)
+}
+func sendLines(l *link, tcp bool) error {
 	fmt.Println("Authenticated", reportTLS(l))
 	fmt.Println("Enter one full snapshot per line. Begin a preview with ~. A normal line commits. Type /quit to leave.")
 	lines := bufio.NewScanner(os.Stdin)
@@ -121,7 +126,7 @@ func peerCLI(args []string) error {
 		if kind == preview {
 			timeout = 200 * time.Millisecond
 		}
-		ack, _, err := exchange(l, record{kind, seq, []byte(s)}, *tcp, timeout)
+		ack, _, err := exchange(l, record{kind, seq, []byte(s)}, tcp, timeout)
 		if kind == preview && errors.Is(err, context.DeadlineExceeded) {
 			fmt.Println("Preview unconfirmed")
 			continue

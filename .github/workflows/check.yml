@@ -34,9 +34,12 @@ jobs:
           cargo +1.98.0 test --locked --manifest-path native/Cargo.toml
           cargo +1.98.0 build --locked --manifest-path native/Cargo.toml
           python lab/hosts/interop.py /tmp/kite native/target/debug/kite-native
-          go test -race -timeout 120s -run 'TestDiscovery|TestPeerAPI|TestReconnect|TestRecoveryReceipt' .
+          python lab/hosts/peers.py /tmp/kite /tmp/mixed.csv native/target/debug/kite-native
+          python lab/hosts/invitations.py /tmp/kite
+          go test -race -timeout 120s -run 'TestDiscovery|TestTwoVirtualNATs|TestPeerAPI|TestReconnect|TestRecoveryReceipt' .
       - name: Recompute archived measurements
         run: |
           python lab/analyze.py
           python lab/sweep.py
+          python lab/study.py
           git diff --exit-code --ignore-space-at-eol -- results

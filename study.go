@@ -1,6 +1,7 @@
 package kite
 
 import (
+	"context"
 	"crypto/tls"
 	"errors"
 	"os"
@@ -20,22 +21,10 @@ func study(dir string) error {
 	if e != nil {
 		return e
 	}
-	var hand, rec table
-	hand.add("pair", "profile", "resumed", "first_receipt_ns", "udp_payload_bytes", "packets", "curve")
-	a, b := r.pq[0], r.pq[1]
-	for i := 1; i <= 24; i++ {
-		for j := 0; j < 2; j++ {
-			cached := (i+j)%2 == 0
-			c, s := profile(a, b.leaf, false, false, cached), profile(b, a.leaf, true, false, cached)
-			if cached {
-				if e := handSample(c, s, 0, nil); e != nil {
-					return e
-				}
-			}
-			if e := handSample(c, s, i, &hand); e != nil {
-				return e
-			}
-		}
+	var rec table
+	hand, e := r.setupStudy(context.Background(), 24)
+	if e != nil {
+		return e
 	}
 	if e = hand.save(dir, "handshakes.csv"); e != nil {
 		return e
@@ -62,6 +51,30 @@ func study(dir string) error {
 		}
 	}
 	return rec.save(dir, "recovery.csv")
+}
+
+func (r *runner) setupStudy(ctx context.Context, pairs int) (table, error) {
+	var hand table
+	hand.add("pair", "profile", "resumed", "first_receipt_ns", "udp_payload_bytes", "packets", "curve")
+	a, b := r.pq[0], r.pq[1]
+	for i := 1; i <= pairs; i++ {
+		for j := 0; j < 2; j++ {
+			if ctx.Err() != nil {
+				return nil, ctx.Err()
+			}
+			cached := (i+j)%2 == 0
+			c, s := profile(a, b.leaf, false, false, cached), profile(b, a.leaf, true, false, cached)
+			if cached {
+				if e := handSample(c, s, 0, nil); e != nil {
+					return nil, e
+				}
+			}
+			if e := handSample(c, s, i, &hand); e != nil {
+				return nil, e
+			}
+		}
+	}
+	return hand, nil
 }
 
 func handSample(c, s *tls.Config, i int, out *table) error {

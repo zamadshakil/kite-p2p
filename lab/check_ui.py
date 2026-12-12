@@ -168,6 +168,23 @@ try:
         pg.click("#racebtn")
         expect(pg.locator("#progress")).to_have_text("3 rounds complete", timeout=11000)
         pg.click("[data-page=data]")
+        view("reconnect.png", 1400, 885, True)
+        pg.select_option("#machine", "linux")
+        expect(pg.locator("#studyNotice")).to_contain_text("24 pairs")
+        pg.click("#runSetup")
+        expect(pg.locator("#studyNotice")).to_contain_text("6 pairs", timeout=12000)
+        with pg.expect_download() as dl:
+            pg.click("#saveSamples")
+        assert len(dl.value.path().read_text().splitlines()) == 13
+        pg.click("[data-study=recovery]")
+        pg.select_option("#studyLag", "5")
+        pg.select_option("#studyGap", "140")
+        view("recovery.png", 1366, 900, True)
+        pg.click("[data-study=peers]")
+        pg.select_option("#payload", "768")
+        view("hosts.png", 1366, 900, True)
+        view("hosts-mobile.png", 390, 844, True)
+        pg.click("[data-study=archive]")
         pg.select_option("#size", "768")
         pg.select_option("#delay", "0")
         assert (

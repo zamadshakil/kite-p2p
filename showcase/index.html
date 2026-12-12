@@ -364,7 +364,7 @@
         <footer>
           <a href="https://github.com/zamadshakil/kite-p2p/blob/main/README.md"
             >Experimental protocol 02 / 12 December 2026</a
-          ><span>01 / 13</span>
+          ><span>01 / 15</span>
         </footer>
         <aside>
           Speaker 1. Ask the audience to imagine sharing a whiteboard on a poor connection. Move a
@@ -396,7 +396,7 @@
         <footer>
           <a href="https://github.com/zamadshakil/kite-p2p/blob/main/showcase/live.png"
             >Captured from the live peer link. Both endpoints ran locally.</a
-          ><span>02 / 13</span>
+          ><span>02 / 15</span>
         </footer>
         <aside>
           Speaker 1. The dashed ring is the saved value. If the final release disappears there may
@@ -440,7 +440,7 @@
           <a href="https://github.com/zamadshakil/kite-p2p/blob/main/docs/projects.md"
             >RFC 9000, RFC 9221, RFC 8831 and Valve GameNetworkingSockets. See the project
             review.</a
-          ><span>03 / 13</span>
+          ><span>03 / 15</span>
         </footer>
         <aside>
           Speaker 1. We use these ideas. We do not claim to have invented mixed reliability. The
@@ -494,7 +494,7 @@
           <a href="https://github.com/zamadshakil/kite-p2p/blob/main/examples/state.rs"
             >Illustrative delivery order. Run cargo run --example state to check the first two
             events.</a
-          ><span>04 / 13</span>
+          ><span>04 / 15</span>
         </footer>
         <aside>
           Speaker 2. Revision 8 was sent before 9. The datagram overtook the stream. Keeping only
@@ -519,7 +519,7 @@
             <b>2 Wait for a receipt</b
             ><span
               >If it is late, send the same revision as a datagram. Allow at most three copies,
-              spaced by 1.25 times the round trip with a 16 ms floor.</span
+              timed from recent receipts and their variation.</span
             >
           </div>
           <div class="row">
@@ -532,8 +532,8 @@
         </div>
         <footer>
           <a href="https://github.com/zamadshakil/kite-p2p/blob/main/repair.go"
-            >Timer interval is max(16 ms, 1.25 × measured RTT). With no prior sample use 100 ms.</a
-          ><span>05 / 13</span>
+            >Kite 0.2 uses a 25 ms minimum. With no prior sample it starts at 100 ms.</a
+          ><span>05 / 15</span>
         </footer>
         <aside>
           Speaker 2. A shorter delay costs more traffic. We stop on a receipt. The datagram controls
@@ -575,7 +575,7 @@
         <footer>
           <a href="https://github.com/zamadshakil/kite-p2p/blob/main/docs/security.md"
             >RFC 10024, FIPS 203 and 204, RFC 9881. ML-DSA for TLS remains a draft at review.</a
-          ><span>06 / 13</span>
+          ><span>06 / 15</span>
         </footer>
         <aside>
           Speaker 2. A public key does not identify a person by itself. Pin verification is the
@@ -607,8 +607,8 @@
         <footer>
           <a href="https://github.com/zamadshakil/kite-p2p/blob/main/showcase/demo.md"
             >The dashboard runs three rounds of concurrent pairs. The following results come from
-            separate 12-round batches.</a
-          ><span>07 / 13</span>
+            the original 0.1 study.</a
+          ><span>07 / 15</span>
         </footer>
         <aside>
           Speaker 3. Switch to the running app. Show the 24 ms cut on a single stream. Pause replay
@@ -623,7 +623,7 @@
               <path fill="#344be6" d="M1 21 19 3h17L18 21zM1 23h17l15 15H16z" />
               <path fill="#94aaff" d="M21 21 38 4v17L30 29Z" /></svg
             >Kite</span
-          ><span>Freshness</span>
+          ><span>0.1 archive · Freshness</span>
         </div>
         <h2>Fresh movement returned sooner with Kite</h2>
         <div class="chart">
@@ -648,7 +648,7 @@
           <a href="https://github.com/zamadshakil/kite-p2p/blob/main/results/baseline/summary.json"
             >Median time from cut start to first post-cut move. 24 ms cut, 10 ms each way, 12 trials
             per path.</a
-          ><span>08 / 13</span>
+          ><span>08 / 15</span>
         </footer>
         <aside>
           Speaker 3. The first fresh move must have been generated after the cut. The stream showed
@@ -662,7 +662,7 @@
               <path fill="#344be6" d="M1 21 19 3h17L18 21zM1 23h17l15 15H16z" />
               <path fill="#94aaff" d="M21 21 38 4v17L30 29Z" /></svg
             >Kite</span
-          ><span>Final delivery</span>
+          ><span>0.1 archive · Final delivery</span>
         </div>
         <h2>The copy policy cut the wait for release</h2>
         <div class="chart">
@@ -691,7 +691,7 @@
             href="https://github.com/zamadshakil/kite-p2p/blob/main/results/baseline/interruption.csv"
             >Median time from release to installation. 24 ms cut, 10 ms each way. Equal application
             copy budget for matched paths.</a
-          ><span>09 / 13</span>
+          ><span>09 / 15</span>
         </footer>
         <aside>
           Speaker 4. Distinguish installation from round-trip confirmation. These figures use the
@@ -706,7 +706,7 @@
               <path fill="#344be6" d="M1 21 19 3h17L18 21zM1 23h17l15 15H16z" />
               <path fill="#94aaff" d="M21 21 38 4v17L30 29Z" /></svg
             >Kite</span
-          ><span>Sensitivity</span>
+          ><span>0.1 archive · Sensitivity</span>
         </div>
         <h2>A longer cut changes the result</h2>
         <table class="data">
@@ -748,7 +748,7 @@
           <a href="https://github.com/zamadshakil/kite-p2p/blob/main/results/duration/breakdown.csv"
             >Separate sweep. Each time is the median for 12 of 12 saved positions. 10 ms delay each
             way. 450 ms deadline.</a
-          ><span>10 / 13</span>
+          ><span>10 / 15</span>
         </footer>
         <aside>
           Speaker 4. This is a separate run. Timer-based redundancy is not free. At 75 and 110 ms
@@ -762,7 +762,7 @@
               <path fill="#344be6" d="M1 21 19 3h17L18 21zM1 23h17l15 15H16z" />
               <path fill="#94aaff" d="M21 21 38 4v17L30 29Z" /></svg
             >Kite</span
-          ><span>Cost</span>
+          ><span>0.1 archive · Cost</span>
         </div>
         <h2>Kite pays more to establish a session</h2>
         <table class="data">
@@ -805,7 +805,7 @@
           <a href="https://github.com/zamadshakil/kite-p2p/blob/main/docs/benchmarks.md"
             >Loopback. 12 cold and 960 warm observations per row. Rounded bytes include both
             directions. Different authentication profiles.</a
-          ><span>11 / 13</span>
+          ><span>11 / 15</span>
         </footer>
         <aside>
           Speaker 4. Larger key shares, certificates and signatures travel over multiple packets.
@@ -819,41 +819,135 @@
               <path fill="#344be6" d="M1 21 19 3h17L18 21zM1 23h17l15 15H16z" />
               <path fill="#94aaff" d="M21 21 38 4v17L30 29Z" /></svg
             >Kite</span
-          ><span>Adoption</span>
+          ><span>Kite 0.2 · Reconnect</span>
         </div>
-        <h2>A second writer can implement the draft</h2>
+        <h2>Returning peers exchange fewer bytes</h2>
+        <div class="shot">
+          <div>
+            <p><strong>About 70% less UDP payload</strong></p>
+            <p>
+              On Windows, a first receipt took 9.82 ms with a full handshake and 4.54 ms on
+              reconnect.
+            </p>
+            <p>Linux showed the same byte reduction. Both paths use fresh hybrid keys.</p>
+          </div>
+          <img
+            src="reconnect.png"
+            alt="Windows reconnect measurements showing individual full and resumed connections"
+          />
+        </div>
+        <footer>
+          <a href="https://github.com/zamadshakil/kite-p2p/blob/main/docs/evaluation.md"
+            >24 pairs per host on loopback. Excludes the first contact that obtained the ticket. No
+            early data.</a
+          ><span>12 / 15</span>
+        </footer>
+        <aside>
+          Speaker 4. Open Benchmarks and press Test six pairs. The ticket remembers an authenticated
+          peer for up to two minutes. The first connection still pays the full authentication cost.
+        </aside>
+      </section>
+      <section class="">
+        <div class="nav">
+          <span class="brand"
+            ><svg viewBox="0 0 40 40" width="35" height="35" aria-hidden="true">
+              <path fill="#344be6" d="M1 21 19 3h17L18 21zM1 23h17l15 15H16z" />
+              <path fill="#94aaff" d="M21 21 38 4v17L30 29Z" /></svg
+            >Kite</span
+          ><span>Kite 0.2 · Recovery</span>
+        </div>
+        <h2>Fewer copies, a slower median</h2>
+        <table class="data">
+          <tr>
+            <th>Host and timer</th>
+            <th>Median</th>
+            <th>95th percentile</th>
+            <th>Copies</th>
+          </tr>
+          <tr class="">
+            <td>Windows · 0.1</td>
+            <td>74.58 ms</td>
+            <td>210.37 ms</td>
+            <td>259</td>
+          </tr>
+          <tr class="focus">
+            <td>Windows · 0.2</td>
+            <td>82.98 ms</td>
+            <td>185.09 ms</td>
+            <td>233</td>
+          </tr>
+          <tr class="">
+            <td>Linux · 0.1</td>
+            <td>62.68 ms</td>
+            <td>286.91 ms</td>
+            <td>264</td>
+          </tr>
+          <tr class="focus">
+            <td>Linux · 0.2</td>
+            <td>64.46 ms</td>
+            <td>165.97 ms</td>
+            <td>232</td>
+          </tr>
+        </table>
+        <p class="sub">
+          Both timers delivered every final position in this test. The new timer reduced the longer
+          waits and used 58 fewer copies overall.
+        </p>
+        <footer>
+          <a href="https://github.com/zamadshakil/kite-p2p/blob/main/docs/evaluation.md"
+            >120 trials per row. Fifteen conditions with equal weight. Time runs from release to
+            application in memory.</a
+          ><span>13 / 15</span>
+        </footer>
+        <aside>
+          Speaker 4. The 95th percentile measures the slower end of the distribution. Our median got
+          worse. This is a tradeoff for this particular mix of interruptions. Try the 75 ms case
+          with 10 ms added each way.
+        </aside>
+      </section>
+      <section class="">
+        <div class="nav">
+          <span class="brand"
+            ><svg viewBox="0 0 40 40" width="35" height="35" aria-hidden="true">
+              <path fill="#344be6" d="M1 21 19 3h17L18 21zM1 23h17l15 15H16z" />
+              <path fill="#94aaff" d="M21 21 38 4v17L30 29Z" /></svg
+            >Kite</span
+          ><span>Kite 0.2 · Adoption</span>
+        </div>
+        <h2>Rust and Go speak the same protocol</h2>
         <div class="rows">
           <div class="row">
-            <b>Today</b
+            <b>Two providers</b
             ><span
-              >A native Rust crate, six frame types and public test vectors. A separate Go writer
-              passed the TCP exchange test.</span
+              >Go and native Rust exchanged previews and commits in both directions over QUIC and
+              TLS/TCP.</span
             >
           </div>
           <div class="row">
-            <b>Next test</b
+            <b>Separate kernels</b
             ><span
-              >Build a QUIC peer with a different TLS provider. Test on two machines, competing
-              traffic and real wireless links.</span
+              >Two Linux guests returned 128 measured receipts over a private virtual link. A
+              separate test crossed two simulated NATs via TURN.</span
             >
           </div>
           <div class="row">
-            <b>Before adoption</b
+            <b>Open questions</b
             ><span
-              >Review congestion costs, key rotation and reachability. Publish interoperability
-              findings before seeking IETF review.</span
+              >Test real Wi-Fi and cellular links, independent implementations and competing traffic
+              before considering deployment.</span
             >
           </div>
         </div>
         <footer>
-          <a href="https://github.com/zamadshakil/kite-p2p/blob/main/docs/implement.md"
-            >The test shares a TLS provider. No independent QUIC implementation or IETF submission
-            is claimed.</a
-          ><span>12 / 13</span>
+          <a href="https://github.com/zamadshakil/kite-p2p/blob/main/docs/sdks.md"
+            >Both implementations share state logic. The Go SDK adds invitations and reconnects. No
+            independent security audit.</a
+          ><span>14 / 15</span>
         </footer>
         <aside>
-          Speaker 4. The receiver already accepts a separately written standard-library client on
-          TCP. Future deployments need consented routing and measured performance on real paths.
+          Speaker 4. Each peer checks a certificate pin. The Rust endpoint runs without Go. Explain
+          that the hosted guests share a machine. A signed invitation grants one approved candidate
+          and the connection still needs mutual authentication.
         </aside>
       </section>
       <section class="dark">
@@ -875,7 +969,7 @@
         <footer>
           <a href="https://github.com/zamadshakil/kite-p2p/blob/main/README.md"
             >github.com/zamadshakil/kite-p2p</a
-          ><span>13 / 13</span>
+          ><span>15 / 15</span>
         </footer>
         <aside>
           Invite the panel to select a gap or compare with the base policy. Keep the limitations

@@ -13,11 +13,14 @@ Unpack the Windows release. Start `kite.exe demo` in a terminal. Open the printe
 | 3 | 3:15–5:45 | Run the three live experiments below. Ask someone else to choose an interruption. |
 | 4 | 5:45–8:00 | Compare cold costs, discuss the 75 ms counterexample, then show the integration test and open questions. |
 
-## Three live experiments
+## Live experiments
 
 1. **Understand the state.** Open Peer link. Hold a drag halfway. The solid point moves and the dashed ring stays. Release and watch both meet. Check the 65 ms interruption, use the sample point and read the dropped packet count and receipt. The browser supplies coordinates to two local encrypted peers. The displayed time runs from application send to receipt.
 2. **Measure recovery.** Open Compare. Set 10 ms each way, 24 ms cut and QUIC stream. Run again. In Movement press play and pause near 45 ms. Explain the first fresh movement. Switch to Final position. The trace is one measured round. The large difference uses medians across rounds. Export JSON to preserve the actual classroom run.
 3. **Challenge the design.** Select WireGuard matched and 110 ms. Run again and choose Final position. The fixed move burst can end before this gap closes, so do not promise a fresh move. The stream can still deliver the final position after the copies are exhausted. Repeat at 75 ms against QUIC stream, then try a clean link. Report whatever occurs. Live timings can disagree with the archive.
+4. **Test a reconnect.** In Benchmarks choose Reconnect, then Test six pairs. Explain that the second connection needs the first one to issue a ticket. Report both timing and bytes. Click Recovery to see a tradeoff at 10 ms each way and a 75 ms cut. Hosts separates Windows, hosted Linux and private guests. The signal and relay tests appear in the [developer guide](../docs/sdks.md).
+
+Slides 8 to 11 use the archived 0.1 study. Slides 12 to 14 cover 0.2. Use the recorded replay if the local demonstration is unavailable. All 15 slides include presenter notes.
 
 If the control page stops responding, restart the executable and use the new URL. If the room prevents loopback use, open the explicitly labeled recorded replay and select the saved cuts. If a graph has no arrival, inspect Saved and the JSON. A missing event has a negative timestamp. The replay cannot collect a new trial.
 

@@ -1,5 +1,7 @@
 # Integrating Kite
 
+For version 0.2 start with the [Go and Rust SDKs](sdks.md). Both implement the default protocol. The independent stream writer and the state-only dependency below are useful when testing your own implementation.
+
 Choose a bounded, replaceable value such as a shared pointer. Define an encoding, authorize one writer, decide what counts as a commit and decide how to reconcile after a disconnect. If a missing event changes the meaning of the next one, keep those events on a reliable ordered channel.
 
 ## 1. Bring up two processes

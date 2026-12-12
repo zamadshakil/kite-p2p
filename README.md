@@ -6,7 +6,16 @@
 
 ![Kite comparing delivery using an actual three-round trace](showcase/dashboard.png)
 
-## What the experiment found
+## What changed in 0.2
+
+* **Two implementations.** The [Rust client and server](native/src) exchange snapshots directly with the [Go SDK](sdk.go) over QUIC and TLS/TCP. They use different TLS providers. See the [integration walkthrough](docs/sdks.md).
+* **Reconnect measurements.** In 24 pairs per host, the optional Go ticket profile cut median UDP payload through the first confirmed snapshot by about 70% on Windows and hosted Linux. The first contact still requires full mutual authentication.
+* **Recovery tradeoff.** Across 240 scripted trials per policy, the current and previous timers both applied every final position within 450 ms. The new one sent 465 extra copies against 523 and improved p95 on both hosts. The pooled median on each host was slower. See the [methods, raw samples and limitations](docs/evaluation.md).
+* **Access by invitation.** Go supports signed ICE offers on an approved private route or a provisioned TURN relay. The [virtual NAT test](nat_test.go) runs without external servers.
+
+![Recorded reconnect distributions with a live test control](showcase/reconnect.png)
+
+## Original 0.1 experiment
 
 In one Windows loopback study with **10 ms added each way**, a **24 ms** outbound interruption and 12 rounds per condition, these were the median receiver arrival times. A separate sweep used a **110 ms** interruption.
 
@@ -42,20 +51,29 @@ go build -trimpath -buildvcs=false -o kite.exe ./cmd/kite
 .\kite.exe demo
 ```
 
-The Rust crate provides a bounded codec and application state transition. Go hosts the compiled module via wazero and handles certificates, transport, timers and measurements. The [independent writer](examples/tlswriter/writer.go) implements the TCP profile without the reference codec.
+For native Rust networking, build the separate crate with a working C toolchain for AWS-LC. The release binary goes under `native/target/release` with the default Cargo target directory.
+
+```sh
+cargo test --manifest-path native/Cargo.toml --locked
+cargo build --manifest-path native/Cargo.toml --release --locked
+```
+
+The Go host runs the shared Rust state transition via wazero. Native Rust links it directly. The [independent writer](examples/tlswriter/writer.go) implements the TCP profile without the reference codec.
 
 ### Reproduce the measurements
 
 ```powershell
 python lab/analyze.py
 python lab/sweep.py
+python lab/study.py
+.\kite.exe study out-study
 .\kite.exe bench out-bench
 python lab/analyze.py out-bench
 .\kite.exe sweep out-sweep
 python lab/sweep.py out-sweep
 ```
 
-Choose fresh output directory names. The two batch commands have no external destination option. Timing depends on machine load and software versions. Their raw output and the original measurements should stay separate.
+Choose fresh output directory names. The three batch commands run on loopback. The standalone script validates and rebuilds the checked-in dashboard data. Timing depends on machine load and software versions. Keep new observations separate from the original measurements.
 
 ## How it works
 
@@ -69,6 +87,7 @@ This is an experimental application protocol over QUIC with an explicit TLS/TCP 
 
 | For | Start here |
 |---|---|
+| Application developers | [SDKs and invitations](docs/sdks.md) · [Optional profiles](docs/extensions.md) · [Go example](examples/pair/main.go) · [Rust example](native/examples/publish.rs) |
 | Engineering teams | [Specification](docs/spec.md) · [Integration guide](docs/implement.md) · [Wire vectors](docs/vectors.json) · [Threat model](docs/security.md) |
 | Research | [First principles](docs/principles.md) · [Protocol matrix](docs/matrix.md) · [56 annotated works](docs/papers.md) · [Practical projects](docs/projects.md) |
 | Review | [Evidence index](results/README.md) · [Benchmarks](docs/benchmarks.md) · [Deployment and open problems](docs/adoption.md) |

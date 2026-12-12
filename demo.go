@@ -28,6 +28,15 @@ var dashboard []byte
 //go:embed results/baseline/summary.json
 var report []byte
 
+//go:embed results/v02/dashboard.json
+var measurements []byte
+
+//go:embed lab/measurements.js
+var measurementScript []byte
+
+//go:embed lab/measurements.css
+var measurementStyle []byte
+
 //go:embed lab/desk.css
 var styles []byte
 
@@ -41,12 +50,16 @@ var livePage = func() []byte {
 	page := bytes.Replace(dashboard, []byte("/*STYLE*/"), styles, 1)
 	page = bytes.Replace(page, []byte("/*SCRIPT*/"), behavior, 1)
 	page = bytes.Replace(page, []byte("KITE_ARCHIVE"), report, 1)
+	page = bytes.Replace(page, []byte("/*MEASUREMENTS*/"), measurementScript, 1)
+	page = bytes.Replace(page, []byte("/*PLOTS*/"), measurementStyle, 1)
+	page = bytes.Replace(page, []byte("KITE_RESULTS"), measurements, 1)
 	return bytes.Replace(page, []byte("FONT_DATA"), []byte(base64.StdEncoding.EncodeToString(font)), 1)
 }()
 
 type move struct {
 	X, Y              int
 	Compare           bool
+	Setup             bool
 	LagMS, GapMS      int
 	Final, Gap, Reset bool
 }
@@ -137,6 +150,21 @@ func (d *desk) handler(host, path string) http.HandlerFunc {
 		dec.DisallowUnknownFields()
 		if dec.Decode(&m) != nil {
 			http.Error(w, "invalid point", 400)
+			return
+		}
+		if m.Setup {
+			if !d.busy.CompareAndSwap(false, true) {
+				http.Error(w, "Wait for the current comparison to finish.", 409)
+				return
+			}
+			defer d.busy.Store(false)
+			rows, e := d.r.setupStudy(r.Context(), 6)
+			if e != nil {
+				http.Error(w, "Connection test stopped.", 500)
+				return
+			}
+			w.Header().Set("Content-Type", "application/json")
+			json.NewEncoder(w).Encode(rows[1:])
 			return
 		}
 		if m.Compare {
