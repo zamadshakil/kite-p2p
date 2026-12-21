@@ -708,6 +708,7 @@ dependencies = [
  "aws-lc-rs",
  "hex",
  "kite-state",
+ "libc",
  "ml-dsa",
  "quinn",
  "rcgen",
