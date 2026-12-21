@@ -1,13 +1,15 @@
 package kite
 
 import (
+	"bytes"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
-	"github.com/zamadshakil/kite-p2p/internal/session"
 	"os"
 	"strconv"
 	"testing"
+
+	"github.com/zamadshakil/kite-p2p/internal/session"
 )
 
 func TestPublishedVectors(t *testing.T) {
@@ -25,7 +27,9 @@ func TestPublishedVectors(t *testing.T) {
 			Rows            [][]any
 		}
 	}
-	if e = json.Unmarshal(b, &spec); e != nil || spec.ALPN != session.Alpn || len(spec.Valid) < 6 || len(spec.Invalid) < 5 || len(spec.Trace) < 7 || len(spec.Cases) < 9 {
+	decoder := json.NewDecoder(bytes.NewReader(b))
+	decoder.UseNumber() // Trace frontiers must round-trip the entire uint64 range.
+	if e = decoder.Decode(&spec); e != nil || spec.ALPN != session.Alpn || len(spec.Valid) < 6 || len(spec.Invalid) < 5 || len(spec.Trace) < 7 || len(spec.Cases) < 9 {
 		t.Fatal(e)
 	}
 	for _, item := range spec.Valid {
@@ -58,9 +62,14 @@ func checkTrace(t *testing.T, tcp bool, rows [][]any) {
 	var m session.Merger
 	var rx session.Receiver
 	for _, row := range rows {
-		k, _ := strconv.ParseUint(row[0].(string), 16, 8)
-		n, _ := strconv.ParseUint(row[1].(string), 10, 64)
-		payload, _ := hex.DecodeString(row[2].(string))
+		k, kindErr := strconv.ParseUint(row[0].(string), 16, 8)
+		n, revisionErr := strconv.ParseUint(row[1].(string), 10, 64)
+		payload, payloadErr := hex.DecodeString(row[2].(string))
+		shown, shownErr := strconv.ParseUint(row[3].(json.Number).String(), 10, 64)
+		confirmed, confirmedErr := strconv.ParseUint(row[4].(json.Number).String(), 10, 64)
+		if kindErr != nil || revisionErr != nil || payloadErr != nil || shownErr != nil || confirmedErr != nil {
+			t.Fatalf("invalid vector row %v: %v, %v, %v, %v, %v", row, kindErr, revisionErr, payloadErr, shownErr, confirmedErr)
+		}
 		r := session.Record{Kind: byte(k), Seq: n, Body: payload}
 		frame, err := r.Encode()
 		if err != nil {
@@ -83,7 +92,7 @@ func checkTrace(t *testing.T, tcp bool, rows [][]any) {
 		if ack {
 			got = fmt.Sprintf("%02x", r.Kind|session.Reply)
 		}
-		if err != nil || state.Shown != uint64(row[3].(float64)) || state.Confirmed != uint64(row[4].(float64)) || row[5] != got {
+		if err != nil || state.Shown != shown || state.Confirmed != confirmed || row[5] != got {
 			t.Fatal(row, err, got, state)
 		}
 	}

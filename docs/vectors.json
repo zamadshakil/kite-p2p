@@ -113,6 +113,12 @@
     {"name":"wrong-lane","transport":"quic","rows":[["02","1","41",0,0,"error","datagram"]]},
     {"name":"mirror-on-tcp","transport":"tcp","rows":[["42","1","41",0,0,"error","stream"]]},
     {"name":"preview-on-stream","transport":"quic","rows":[["01","1","41",0,0,"error","stream"]]},
-    {"name":"conflicting-mirror","transport":"quic","rows":[["02","1","41",1,1,"82","stream"],["42","1","42",1,1,"error","datagram"]]}
+    {"name":"conflicting-mirror","transport":"quic","rows":[["02","1","41",1,1,"82","stream"],["42","1","42",1,1,"error","datagram"]]},
+    {"name":"uint64-frontiers","transport":"quic","rows":[
+      ["01","9007199254740993","41",9007199254740993,0,"81","datagram"],
+      ["02","9007199254740991","42",9007199254740993,9007199254740991,"82","stream"],
+      ["42","18446744073709551615","43",18446744073709551615,18446744073709551615,"c2","datagram"],
+      ["02","18446744073709551615","43",18446744073709551615,18446744073709551615,"82","stream"]
+    ]}
   ]
 }
