@@ -720,6 +720,7 @@ dependencies = [
  "tokio-rustls",
  "webrtc-ice",
  "webrtc-util",
+ "windows-sys 0.61.2",
  "x509-parser",
  "zeroize",
 ]

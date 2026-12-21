@@ -1,9 +1,12 @@
 use std::{
-    fs::OpenOptions,
+    fs::File,
     io::Write,
     path::Path,
     sync::{Arc, OnceLock},
 };
+
+#[cfg(not(windows))]
+use std::fs::OpenOptions;
 
 use ::aws_lc_rs::signature::{UnparsedPublicKey, ML_DSA_44};
 use anyhow::{ensure, Context, Result};
@@ -25,37 +28,142 @@ pub(crate) const RECONNECT: &[u8] = b"kite-lab/2r";
 const OID: &str = "2.16.840.1.101.3.4.3.17";
 
 #[cfg(windows)]
-fn private_acl(path: &str) -> Result<()> {
-    use std::process::Command;
-    let system = std::path::PathBuf::from(
-        std::env::var_os("SystemRoot").context("Windows system directory")?,
-    )
-    .join("System32");
-    let out = Command::new(system.join("whoami.exe"))
-        .args(["/user", "/fo", "csv", "/nh"])
-        .output()?;
-    let value = String::from_utf8_lossy(&out.stdout);
-    let sid = value
-        .trim()
-        .rsplit(',')
-        .next()
-        .unwrap_or("")
-        .trim_matches('"');
-    ensure!(
-        out.status.success()
-            && sid.starts_with("S-1-")
-            && sid[2..].bytes().all(|c| c.is_ascii_digit() || c == b'-'),
-        "Windows owner SID"
-    );
-    let result = Command::new(system.join("icacls.exe"))
-        .arg(std::path::absolute(path)?)
-        .args(["/inheritance:r", "/grant:r", &format!("*{sid}:(F)")])
-        .output()?;
-    ensure!(result.status.success(), "cannot restrict key access");
+fn win32(ok: i32, operation: &'static str) -> Result<()> {
+    if ok == 0 {
+        return Err(std::io::Error::last_os_error()).context(operation);
+    }
     Ok(())
 }
-fn save(path: &str, pem: String) -> Result<()> {
-    let pem = zeroize::Zeroizing::new(pem);
+
+// Apply a protected current-user DACL in the same call that creates the path.
+#[cfg(windows)]
+fn create_private(path: &str) -> Result<File> {
+    use std::{
+        ffi::OsStr,
+        mem::{size_of, zeroed},
+        os::windows::{
+            ffi::OsStrExt,
+            io::{AsRawHandle, FromRawHandle, OwnedHandle},
+        },
+        ptr::null_mut,
+    };
+    use windows_sys::Win32::{
+        Foundation::{GENERIC_WRITE, INVALID_HANDLE_VALUE, SECURITY_ATTRIBUTES},
+        Security::{
+            AddAccessAllowedAceEx, GetLengthSid, GetTokenInformation, InitializeAcl,
+            InitializeSecurityDescriptor, SetSecurityDescriptorControl,
+            SetSecurityDescriptorDacl, TokenUser, ACCESS_ALLOWED_ACE, ACL, ACL_REVISION,
+            SE_DACL_PROTECTED, SECURITY_DESCRIPTOR, SECURITY_DESCRIPTOR_REVISION, TOKEN_QUERY,
+            TOKEN_USER,
+        },
+        Storage::FileSystem::{CreateFileW, CREATE_NEW, FILE_ALL_ACCESS, FILE_ATTRIBUTE_NORMAL},
+        System::Threading::{GetCurrentProcess, OpenProcessToken},
+    };
+
+    let mut token = null_mut();
+    win32(
+        unsafe { OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &mut token) },
+        "open current process token",
+    )?;
+    let token = unsafe { OwnedHandle::from_raw_handle(token) };
+
+    let mut token_bytes = 0;
+    unsafe {
+        GetTokenInformation(
+            token.as_raw_handle(),
+            TokenUser,
+            null_mut(),
+            0,
+            &mut token_bytes,
+        );
+    }
+    if token_bytes < size_of::<TOKEN_USER>() as u32 {
+        return Err(std::io::Error::last_os_error()).context("size current process token user");
+    }
+    let mut token_info = vec![0usize; (token_bytes as usize).div_ceil(size_of::<usize>())];
+    win32(
+        unsafe {
+            GetTokenInformation(
+                token.as_raw_handle(),
+                TokenUser,
+                token_info.as_mut_ptr().cast(),
+                token_bytes,
+                &mut token_bytes,
+            )
+        },
+        "read current process token user",
+    )?;
+    let sid = unsafe { (*token_info.as_ptr().cast::<TOKEN_USER>()).User.Sid };
+    ensure!(!sid.is_null(), "current process token has no user SID");
+    let sid_bytes = unsafe { GetLengthSid(sid) };
+    if sid_bytes == 0 {
+        return Err(std::io::Error::last_os_error()).context("read current process user SID");
+    }
+
+    let acl_bytes = size_of::<ACL>()
+        .checked_add(size_of::<ACCESS_ALLOWED_ACE>() - size_of::<u32>())
+        .and_then(|size| size.checked_add(sid_bytes as usize))
+        .context("owner ACL size")?;
+    ensure!(acl_bytes <= u16::MAX as usize, "owner ACL is too large");
+    let mut acl_storage = vec![0u32; acl_bytes.div_ceil(size_of::<u32>())];
+    let acl = acl_storage.as_mut_ptr().cast::<ACL>();
+    win32(
+        unsafe { InitializeAcl(acl, acl_bytes as u32, ACL_REVISION) },
+        "initialize owner ACL",
+    )?;
+    win32(
+        unsafe { AddAccessAllowedAceEx(acl, ACL_REVISION, 0, FILE_ALL_ACCESS, sid) },
+        "grant current user private-file access",
+    )?;
+
+    let mut descriptor: SECURITY_DESCRIPTOR = unsafe { zeroed() };
+    let descriptor_ptr = (&mut descriptor as *mut SECURITY_DESCRIPTOR).cast();
+    win32(
+        unsafe { InitializeSecurityDescriptor(descriptor_ptr, SECURITY_DESCRIPTOR_REVISION) },
+        "initialize private-file security descriptor",
+    )?;
+    win32(
+        unsafe { SetSecurityDescriptorDacl(descriptor_ptr, 1, acl, 0) },
+        "set private-file DACL",
+    )?;
+    win32(
+        unsafe {
+            SetSecurityDescriptorControl(
+                descriptor_ptr,
+                SE_DACL_PROTECTED,
+                SE_DACL_PROTECTED,
+            )
+        },
+        "protect private-file DACL",
+    )?;
+
+    let mut name: Vec<u16> = OsStr::new(path).encode_wide().collect();
+    ensure!(!name.contains(&0), "private-file path contains NUL");
+    name.push(0);
+    let mut attributes = SECURITY_ATTRIBUTES {
+        nLength: size_of::<SECURITY_ATTRIBUTES>() as u32,
+        lpSecurityDescriptor: descriptor_ptr,
+        bInheritHandle: 0,
+    };
+    let handle = unsafe {
+        CreateFileW(
+            name.as_ptr(),
+            GENERIC_WRITE,
+            0,
+            &mut attributes,
+            CREATE_NEW,
+            FILE_ATTRIBUTE_NORMAL,
+            null_mut(),
+        )
+    };
+    if handle == INVALID_HANDLE_VALUE {
+        return Err(std::io::Error::last_os_error()).context("create private file");
+    }
+    Ok(unsafe { File::from_raw_handle(handle) })
+}
+
+#[cfg(not(windows))]
+fn create_private(path: &str) -> Result<File> {
     let mut opts = OpenOptions::new();
     opts.write(true).create_new(true);
     #[cfg(unix)]
@@ -63,10 +171,13 @@ fn save(path: &str, pem: String) -> Result<()> {
         use std::os::unix::fs::OpenOptionsExt;
         opts.mode(0o600);
     }
-    let mut f = opts.open(path)?;
+    Ok(opts.open(path)?)
+}
+
+fn save(path: &str, pem: String) -> Result<()> {
+    let pem = zeroize::Zeroizing::new(pem);
+    let mut f = create_private(path)?;
     let result = (|| -> Result<()> {
-        #[cfg(windows)]
-        private_acl(path)?;
         f.write_all(pem.as_bytes())?;
         f.sync_all()?;
         Ok(())
