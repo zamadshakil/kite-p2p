@@ -73,6 +73,36 @@ func TestPartialReadAndValidation(t *testing.T) {
 		t.Fatal(e, aborted, rx.Snapshot())
 	}
 }
+
+func TestReceiveCancellationDoesNotInstall(t *testing.T) {
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	link := session.NewLink()
+	link.CloseFn = func() { t.Error("canceled receive closed without abort") }
+	var abortCode uint64
+	link.AbortFn = func(code uint64) { abortCode = code }
+	link.Tx = func([]byte, bool) error {
+		t.Error("canceled receive attempted a receipt")
+		return nil
+	}
+	frame, err := (session.Record{Kind: session.Commit, Seq: 1, Body: []byte("candidate")}).Encode()
+	if err != nil {
+		t.Fatal(err)
+	}
+	link.Emit(session.Packet{Data: frame})
+	rx := &session.Receiver{Accept: func(session.Snapshot) error {
+		cancel()
+		return nil
+	}}
+	err = session.ConsumeContext(ctx, link, false, rx, nil)
+	if !errors.Is(err, context.Canceled) || errors.Is(err, session.ErrRejected) {
+		t.Fatalf("want cancellation without application rejection, got %v", err)
+	}
+	if abortCode != 1 || rx.Snapshot() != (session.Snapshot{}) {
+		t.Fatalf("want normal abort without changing state: abort code=%d state=%+v", abortCode, rx.Snapshot())
+	}
+}
+
 func TestDeadlineAndOutcome(t *testing.T) {
 	a, b := net.Pipe()
 	defer a.Close()

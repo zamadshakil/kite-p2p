@@ -172,6 +172,8 @@ func (r *Reader) Receive(ctx context.Context, apply func(Snapshot)) error {
 // ReceiveValidated calls accept on the proposed state before installation
 // and receipt. Returning an error terminates the session with ErrRejected.
 // The callback must return promptly and should check ctx for cancellation.
+// If accept returns nil and ctx is already canceled, the proposed state is
+// not installed and ReceiveValidated returns ctx.Err(), not ErrRejected.
 func (r *Reader) ReceiveValidated(ctx context.Context, accept func(Snapshot) error) error {
 	if ctx.Err() != nil {
 		return ctx.Err()
@@ -188,14 +190,12 @@ func (r *Reader) ReceiveValidated(ctx context.Context, accept func(Snapshot) err
 	defer stop()
 	defer r.Close()
 	rx := &session.Receiver{Accept: func(s session.Snapshot) error {
-		if accept != nil {
-			if err := accept(Snapshot(s)); err != nil {
-				return err
-			}
+		if accept == nil {
+			return nil
 		}
-		return ctx.Err()
+		return accept(Snapshot(s))
 	}}
-	e := session.Consume(r.l, r.tcp, rx, nil)
+	e := session.ConsumeContext(ctx, r.l, r.tcp, rx, nil)
 	if errors.Is(e, session.ErrRejected) {
 		return e
 	}

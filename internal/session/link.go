@@ -250,7 +250,11 @@ func tcpLink(c *tls.Conn) *Link {
 
 // A receipt means the receiver applied a record to volatile memory.
 // It doesn't certify persistent storage or imply that a person saw it.
-func Consume(l *Link, streamOnly bool, rx *Receiver, seen func(Record)) (result error) {
+func Consume(l *Link, streamOnly bool, rx *Receiver, seen func(Record)) error {
+	return ConsumeContext(context.Background(), l, streamOnly, rx, seen)
+}
+
+func ConsumeContext(ctx context.Context, l *Link, streamOnly bool, rx *Receiver, seen func(Record)) (result error) {
 	defer func() {
 		if errors.Is(result, ErrRejected) {
 			l.abortWith(3)
@@ -264,7 +268,7 @@ func Consume(l *Link, streamOnly bool, rx *Receiver, seen func(Record)) (result 
 	}()
 	var copies Merger
 	for {
-		p, e := l.Next(context.Background())
+		p, e := l.Next(ctx)
 		if e != nil {
 			return e
 		}
@@ -272,7 +276,7 @@ func Consume(l *Link, streamOnly bool, rx *Receiver, seen func(Record)) (result 
 		if e != nil || r.Kind&Reply != 0 || p.Fast != ((r.Kind == Preview || r.Kind == Mirror) && !streamOnly) {
 			return Malformed
 		}
-		ok, ack, e := copies.Receive(rx, p.Data, r, p.Fast, streamOnly)
+		ok, ack, e := copies.receive(ctx, rx, p.Data, r, p.Fast, streamOnly)
 		if e != nil {
 			return e
 		}

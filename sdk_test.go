@@ -2,10 +2,78 @@ package kite
 
 import (
 	"context"
+	"errors"
 	"net/netip"
 	"testing"
 	"time"
 )
+
+func TestReceiveValidatedCancellation(t *testing.T) {
+	env, err := newRunner()
+	if err != nil {
+		t.Fatal(err)
+	}
+	rejected := errors.New("application rejected candidate")
+	for _, mode := range []struct {
+		name string
+		mode Mode
+	}{{"quic", QUIC}, {"tcp", TCP}} {
+		for _, explicit := range []bool{false, true} {
+			name := "cancel"
+			if explicit {
+				name = "cancel-and-reject"
+			}
+			t.Run(mode.name+"/"+name, func(t *testing.T) {
+				a, b := env.pq[0], env.pq[1]
+				client, server := paired(a, b.Leaf, mode.mode), paired(b, a.Leaf, mode.mode)
+				ctx, stop := context.WithTimeout(t.Context(), 5*time.Second)
+				defer stop()
+				listener, err := server.Listen(netip.MustParseAddrPort("127.0.0.1:0"))
+				if err != nil {
+					t.Fatal(err)
+				}
+				defer listener.Close()
+				receiveCtx, cancel := context.WithCancel(ctx)
+				defer cancel()
+
+				received := make(chan error, 1)
+				go func() {
+					rd, err := listener.Accept(ctx)
+					if err == nil {
+						err = rd.ReceiveValidated(receiveCtx, func(Snapshot) error {
+							cancel()
+							if explicit {
+								return rejected
+							}
+							return nil
+						})
+					}
+					received <- err
+				}()
+				w, err := client.Dial(ctx, listener.Addr())
+				if err != nil {
+					t.Fatal(err)
+				}
+				defer w.Close()
+				if receipt, err := w.Commit(ctx, []byte("candidate")); !errors.Is(err, ErrUnknownOutcome) {
+					t.Fatalf("canceled receive must not acknowledge the commit: receipt=%+v err=%v", receipt, err)
+				}
+				select {
+				case err := <-received:
+					if explicit {
+						if !errors.Is(err, ErrRejected) || !errors.Is(err, rejected) {
+							t.Fatalf("explicit rejection must be preserved: %v", err)
+						}
+					} else if !errors.Is(err, context.Canceled) || errors.Is(err, ErrRejected) {
+						t.Fatalf("want cancellation without application rejection, got %v", err)
+					}
+				case <-ctx.Done():
+					t.Fatal("reader did not finish")
+				}
+			})
+		}
+	}
+}
 
 func TestPeerAPI(t *testing.T) {
 	r, e := newRunner()

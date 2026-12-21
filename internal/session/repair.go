@@ -13,6 +13,13 @@ import (
 type Merger struct{ lastMirror, stream uint64 }
 
 func (m *Merger) Receive(rx *Receiver, b []byte, r Record, fast, tcp bool) (installed, ack bool, err error) {
+	return m.receive(context.Background(), rx, b, r, fast, tcp)
+}
+
+func (m *Merger) receive(ctx context.Context, rx *Receiver, b []byte, r Record, fast, tcp bool) (installed, ack bool, err error) {
+	if e := ctx.Err(); e != nil {
+		return false, false, e
+	}
 	if r.Kind == Mirror && (!fast || tcp) {
 		return false, false, Malformed
 	}
@@ -41,7 +48,7 @@ func (m *Merger) Receive(rx *Receiver, b []byte, r Record, fast, tcp bool) (inst
 			return false, r.Seq == cur.Confirmed, nil
 		}
 	}
-	ok, e := rx.Install(b, r, fast, tcp)
+	ok, e := rx.install(ctx, b, r, fast, tcp)
 	if e == nil && r.Kind == Commit && !tcp {
 		m.stream = r.Seq
 	}

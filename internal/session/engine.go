@@ -73,6 +73,10 @@ func Transition(b []byte, fast, tcp bool, shown, saved uint64) (uint64, error) {
 	return out[0], nil
 }
 func (rx *Receiver) Install(b []byte, r Record, fast, tcp bool) (bool, error) {
+	return rx.install(context.Background(), b, r, fast, tcp)
+}
+
+func (rx *Receiver) install(ctx context.Context, b []byte, r Record, fast, tcp bool) (bool, error) {
 	rx.mu.Lock()
 	defer rx.mu.Unlock()
 	result, e := Transition(b, fast, tcp, rx.v.Shown, rx.v.Confirmed)
@@ -93,10 +97,16 @@ func (rx *Receiver) Install(b []byte, r Record, fast, tcp bool) (bool, error) {
 		candidate.Confirmed = r.Seq
 		candidate.Saved = payload
 	}
+	if e := ctx.Err(); e != nil {
+		return false, e
+	}
 	if rx.Accept != nil {
 		if e := rx.Accept(candidate); e != nil {
 			return false, fmt.Errorf("%w: %w", ErrRejected, e)
 		}
+	}
+	if e := ctx.Err(); e != nil {
+		return false, e
 	}
 	rx.v = candidate
 	return true, nil
