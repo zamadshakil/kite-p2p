@@ -164,6 +164,69 @@ func TestNativeLostReceipt(t *testing.T) {
 		t.Fatal(e, applied)
 	}
 }
+
+func TestNativeWriterSeesUnknownOutcomeOnGoCancellation(t *testing.T) {
+	for _, profile := range []struct {
+		name string
+		mode Mode
+		args []string
+	}{
+		{"quic", QUIC, nil},
+		{"tcp", TCP, []string{"-tcp"}},
+	} {
+		t.Run(profile.name, func(t *testing.T) {
+			ctx, stop := context.WithTimeout(t.Context(), 10*time.Second)
+			defer stop()
+			args := append(profile.args, "-addr", "127.0.0.1:0")
+			p, cmd := rustPeer(t, ctx, profile.mode, "send", args...)
+			listener, err := p.Listen(netip.MustParseAddrPort("127.0.0.1:0"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer listener.Close()
+			cmd.Args[len(cmd.Args)-1] = listener.Addr().String()
+			cmd.Stdin = strings.NewReader("first\nsecond\n/quit\n")
+			var stdout, stderr bytes.Buffer
+			cmd.Stdout, cmd.Stderr = &stdout, &stderr
+			if err = cmd.Start(); err != nil {
+				t.Fatal(err)
+			}
+			defer func() {
+				if cmd.ProcessState == nil {
+					_ = cmd.Process.Kill()
+					_ = cmd.Wait()
+				}
+			}()
+			reader, err := listener.Accept(ctx)
+			if err != nil {
+				t.Fatal(err)
+			}
+			receiveCtx, cancel := context.WithCancel(ctx)
+			defer cancel()
+			var proposals []string
+			err = reader.ReceiveValidated(receiveCtx, func(s Snapshot) error {
+				proposals = append(proposals, s.Saved)
+				if s.Confirmed == 2 {
+					cancel()
+				}
+				return nil
+			})
+			if !errors.Is(err, context.Canceled) || errors.Is(err, ErrRejected) {
+				t.Fatalf("Go reader returned %v, want cancellation only", err)
+			}
+			if len(proposals) != 2 || proposals[0] != "first" || proposals[1] != "second" {
+				t.Fatalf("Go reader got proposals %q", proposals)
+			}
+			if err = cmd.Wait(); err == nil || !strings.Contains(stderr.String(), "outcome of revision 2 unknown") {
+				t.Fatalf("Rust writer did not report unknown outcome: err=%v stderr=%q", err, &stderr)
+			}
+			if !strings.Contains(stdout.String(), "Receipt 1 kind") || strings.Contains(stdout.String(), "Receipt 2 kind") {
+				t.Fatalf("wanted only the first receipt: stdout=%q", &stdout)
+			}
+		})
+	}
+}
+
 func TestNativeLocalTURN(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 22*time.Second)
 	defer cancel()
