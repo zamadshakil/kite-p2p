@@ -35,7 +35,7 @@ func awaitSignal(ctx context.Context, path string) ([]byte, error) {
 	poll := time.NewTicker(200 * time.Millisecond)
 	defer poll.Stop()
 	for {
-		f, e := os.Open(path)
+		f, e := openSignal(path)
 		if e == nil {
 			info, err := f.Stat()
 			if err != nil || !info.Mode().IsRegular() {
