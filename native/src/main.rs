@@ -158,14 +158,42 @@ impl Signal {
         Ok(guard)
     }
 }
+fn open_signal(path: &str) -> std::io::Result<std::fs::File> {
+    let mut opts = std::fs::OpenOptions::new();
+    opts.read(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        opts.custom_flags(libc::O_NONBLOCK | libc::O_NOFOLLOW | libc::O_CLOEXEC);
+    }
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        const FILE_FLAG_OPEN_REPARSE_POINT: u32 = 0x0020_0000;
+        opts.custom_flags(FILE_FLAG_OPEN_REPARSE_POINT);
+    }
+    opts.open(path)
+}
+fn regular_signal(f: &std::fs::File) -> std::io::Result<bool> {
+    let metadata = f.metadata()?;
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::MetadataExt;
+        const FILE_ATTRIBUTE_REPARSE_POINT: u32 = 0x0000_0400;
+        if metadata.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT != 0 {
+            return Ok(false);
+        }
+    }
+    Ok(metadata.is_file())
+}
 async fn wait(path: &str) -> Result<Vec<u8>> {
     use std::io::Read;
     use tokio::time::{sleep, timeout, Duration};
     timeout(Duration::from_secs(120), async {
         loop {
-            match std::fs::File::open(path) {
+            match open_signal(path) {
                 Ok(f) => {
-                    if !f.metadata()?.is_file() {
+                    if !regular_signal(&f)? {
                         bail!("expected regular file");
                     }
                     let mut b = Vec::new();
@@ -184,4 +212,76 @@ async fn wait(path: &str) -> Result<Vec<u8>> {
         }
     })
     .await?
+}
+
+#[cfg(all(test, unix))]
+mod tests {
+    use super::{open_signal, regular_signal, wait};
+    use std::{
+        ffi::CString,
+        os::unix::ffi::OsStrExt,
+        path::PathBuf,
+        sync::{
+            atomic::{AtomicU64, Ordering},
+            mpsc,
+        },
+        time::Duration,
+    };
+
+    static NEXT_PATH: AtomicU64 = AtomicU64::new(0);
+
+    struct TempSignal(PathBuf);
+    impl TempSignal {
+        fn new(name: &str) -> Self {
+            let sequence = NEXT_PATH.fetch_add(1, Ordering::Relaxed);
+            Self(std::env::temp_dir().join(format!(
+                "kite-signal-{name}-{}-{sequence}",
+                std::process::id()
+            )))
+        }
+        fn path(&self) -> &str {
+            self.0.to_str().expect("UTF-8 temporary path")
+        }
+    }
+    impl Drop for TempSignal {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_file(&self.0);
+        }
+    }
+
+    #[test]
+    fn signal_open_rejects_fifo_without_blocking() {
+        let signal = TempSignal::new("fifo");
+        let path = CString::new(signal.0.as_os_str().as_bytes()).unwrap();
+        let created = unsafe { libc::mkfifo(path.as_ptr(), 0o600) };
+        assert_eq!(created, 0, "{}", std::io::Error::last_os_error());
+
+        let owned_path = signal.path().to_owned();
+        let (tx, rx) = mpsc::sync_channel(1);
+        std::thread::spawn(move || tx.send(open_signal(&owned_path)).unwrap());
+        let file = rx
+            .recv_timeout(Duration::from_secs(1))
+            .expect("FIFO open blocked")
+            .expect("FIFO nonblocking open");
+        assert!(!regular_signal(&file).unwrap(), "FIFO accepted");
+    }
+
+    #[test]
+    fn signal_open_rejects_symlink() {
+        let target = TempSignal::new("target");
+        let link = TempSignal::new("link");
+        std::fs::write(&target.0, b"regular").unwrap();
+        std::os::unix::fs::symlink(&target.0, &link.0).unwrap();
+        let error = open_signal(link.path()).unwrap_err();
+        assert_eq!(error.raw_os_error(), Some(libc::ELOOP));
+    }
+
+    #[tokio::test]
+    async fn wait_reads_regular_signal() {
+        let signal = TempSignal::new("regular");
+        let mut expected = vec![b'x'; 2421];
+        *expected.last_mut().unwrap() = b'}';
+        std::fs::write(&signal.0, &expected).unwrap();
+        assert_eq!(wait(signal.path()).await.unwrap(), expected);
+    }
 }
