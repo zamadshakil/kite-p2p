@@ -8,7 +8,9 @@ python lab/conformance.py python lab/conformance.py --reference
 python lab/conformance.py ./my-adapter
 ```
 
-The first command checks the vector oracle. The second checks the subprocess adapter. The last runs a program you supply and trust. It reads one JSON value per line on stdin and prints one answer per line on stdout. Begin a new receiver for each request. Use decimal strings for revisions, including zero, to preserve uint64 precision. Use lowercase hex for bytes. Diagnostics go to stderr.
+The first command checks the vector oracle. The second checks the subprocess adapter. The last runs a program you supply and trust. It reads one UTF-8 JSON value per line on stdin and prints one answer per line on stdout. Begin a new receiver for each request. Use decimal strings for revisions, including zero, to preserve uint64 precision. Use lowercase hex for bytes. Diagnostics go to stderr.
+
+The driver allows 30 seconds for the batch. On a timeout, nonzero exit or malformed reply it reports what failed and includes an excerpt of adapter stderr when available. Reply numbers start at 1 and match request order.
 
 | Request | Reply |
 |---|---|

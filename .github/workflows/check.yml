@@ -52,6 +52,7 @@ jobs:
           python lab/sweep.py
           python lab/study.py
           python lab/controls.py
+          python -m unittest discover -s lab -p test_conformance.py
           python lab/conformance.py
           python lab/conformance.py python lab/conformance.py --reference
           git diff --exit-code --ignore-space-at-eol -- results

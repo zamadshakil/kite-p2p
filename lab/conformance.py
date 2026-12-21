@@ -75,14 +75,48 @@ def inputs():
         yield {"transport": case["transport"], "frames": frames}, expected
 
 
+def stderr_excerpt(stderr):
+    if not stderr:
+        return ""
+    tail = stderr[-2048:].decode("utf-8", errors="backslashreplace").strip()
+    if not tail:
+        return ""
+    label = "adapter stderr (tail)" if len(stderr) > 2048 else "adapter stderr"
+    return f"\n{label}: {ascii(tail)}"
+
+
+def adapter_replies(command, items):
+    requests = "".join(json.dumps(request) + "\n" for request, _ in items)
+    try:
+        proc = subprocess.run(command, input=requests.encode("utf-8"), capture_output=True,
+                              timeout=30)
+    except subprocess.TimeoutExpired as exc:
+        raise SystemExit(f"adapter timed out after {exc.timeout} seconds"
+                         + stderr_excerpt(exc.stderr)) from None
+    except OSError as exc:
+        raise SystemExit(f"could not start adapter {command[0]!r}: {exc.strerror}") from None
+    diagnostics = stderr_excerpt(proc.stderr)
+    if proc.returncode:
+        raise SystemExit(f"adapter exited with status {proc.returncode}" + diagnostics)
+
+    # JSON Lines is framed by LF, not by Unicode separators inside JSON strings.
+    lines = proc.stdout.removesuffix(b"\n").split(b"\n") if proc.stdout else []
+    replies = []
+    for i, line in enumerate(lines, 1):
+        try:
+            replies.append(json.loads(line.decode("utf-8")))
+        except UnicodeDecodeError as exc:
+            raise SystemExit(f"adapter reply {i}: invalid UTF-8 at byte {exc.start + 1}"
+                             + diagnostics) from None
+        except ValueError as exc:
+            raise SystemExit(f"adapter reply {i}: invalid JSON ({exc})" + diagnostics) from None
+    return replies
+
+
 def main(command):
     items = list(inputs())
-    actual = [reference(request) for request, _ in items]
-    if command:
-        text = "".join(json.dumps(request) + "\n" for request, _ in items)
-        proc = subprocess.run(command, input=text, capture_output=True, text=True,
-                              check=True, timeout=30)
-        actual = [json.loads(line) for line in proc.stdout.splitlines()]
+    actual = (adapter_replies(command, items) if command else
+              [reference(request) for request, _ in items])
     if len(actual) != len(items):
         raise SystemExit(f"expected {len(items)} replies, got {len(actual)}")
     for i, ((request, expected), got) in enumerate(zip(items, actual), 1):
